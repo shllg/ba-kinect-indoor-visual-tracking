@@ -1,5 +1,7 @@
 QT4_WRAP_CPP(moc_sources
    BackgroundSubstraction.h
+   RGBSubstractor.h
+   MainWindow.h
 )
 
 #QT4_WRAP_UI(uic_sources
@@ -11,6 +13,8 @@ INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 SET(background_substraction_sources ${moc_sources} #${uic_sources}
    main.cpp
    BackgroundSubstraction.cpp BackgroundSubstraction.h
+   RGBSubstractor.cpp RGBSubstractor.h
+   MainWindow.cpp MainWindow.h
 )
 
 

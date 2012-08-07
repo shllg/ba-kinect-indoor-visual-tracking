@@ -1,10 +1,10 @@
-#include <QtCore/QCoreApplication>
+#include <QApplication>
 
 #include "BackgroundSubstraction.h"
 
 int main(int argc, char* args[]) {
   
-  QCoreApplication app(argc, args);  
+  QApplication app(argc, args);  
   BackgroundSubstraction differencer;      
   return app.exec();
   

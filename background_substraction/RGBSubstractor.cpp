@@ -1,0 +1,146 @@
+#include "RGBSubstractor.h"
+#include <cv.h>
+
+// ===========================================
+// constructor
+// ===========================================
+RGBSubstractor::RGBSubstractor(QObject *parent) {
+   m_highThresholdScale = 7.0;
+   m_lowThresholdScale = 6.0;
+}
+
+// ===========================================
+// destructor
+// ===========================================
+RGBSubstractor::~RGBSubstractor() {
+   deallocateImages();
+}
+
+// ===========================================
+// initialize method, needs the first frame
+// ===========================================
+void RGBSubstractor::initialize(IplImage * i) {
+   CvSize size = cvGetSize(i);
+   
+   p_iAvgF = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iDiffF = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iPrevF = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iHiF = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iLowF = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iLow1 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iLow2 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iLow3 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iHi1 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iHi2 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iHi3 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   cvZero(p_iAvgF);
+   cvZero(p_iDiffF);
+   cvZero(p_iPrevF);
+   cvZero(p_iHiF);
+   cvZero(p_iLowF);
+   m_iCount = 0.00001; // using float instead of integer prevents a possible
+                       // devision by zero
+
+   p_iScratch = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iScratch2 = cvCreateImage(size, IPL_DEPTH_32F, 3);
+   p_iGray1 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iGray2 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iGray3 = cvCreateImage(size, IPL_DEPTH_32F, 1);
+   p_iMaskT = cvCreateImage(size, IPL_DEPTH_8U, 1);
+   cvZero(p_iScratch);
+   cvZero(p_iScratch2);
+}
+
+// ===========================================
+// 
+// ===========================================
+void RGBSubstractor::accumulateBackground(IplImage * i) {
+   static int first = 1;
+   cvCvtScale(i, p_iScratch, 1, 0);
+   if(!first) {
+      cvAcc(p_iScratch, p_iAvgF);
+      cvAbsDiff(p_iScratch, p_iPrevF, p_iScratch2);
+      cvAcc(p_iScratch2, p_iDiffF);
+      m_iCount += 1.0;
+   }
+   first = 0;
+   cvCopy(p_iScratch, p_iPrevF);
+}
+
+// ===========================================
+// 
+// ===========================================
+void RGBSubstractor::createBackgroundModels() {
+   cvConvertScale(p_iAvgF, p_iAvgF, (double)(1.0/m_iCount));
+   cvConvertScale(p_iDiffF, p_iDiffF, (double)(1.0/m_iCount));
+   
+   cvAddS(p_iDiffF, cvScalar(1.0, 1.0, 1.0), p_iDiffF);
+   setHighThreshold();
+   setLowThreshold();
+}
+
+// ===========================================
+// 
+// ===========================================
+void RGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
+   cvCvtScale(i, p_iScratch, 1, 0);
+   cvSplit(p_iScratch, p_iGray1, p_iGray2, p_iGray3, 0);
+   
+   // channel 1
+   cvInRange(p_iGray1, p_iLow1, p_iHi1, iMask);
+   
+   // channel 2
+   cvInRange(p_iGray2, p_iLow2, p_iHi2, p_iMaskT);
+   cvOr(iMask, p_iMaskT, iMask);
+   
+   // channel 3
+   cvInRange(p_iGray3, p_iLow3, p_iHi3, p_iMaskT);
+   cvOr(iMask, p_iMaskT, iMask);
+   
+   // invert the result
+   cvSubRS(iMask, cvScalar(255), iMask);
+}
+   
+// ===========================================
+// 
+// ===========================================
+void  RGBSubstractor::deallocateImages() {
+   cvReleaseImage(&p_iAvgF);
+   cvReleaseImage(&p_iDiffF);
+   cvReleaseImage(&p_iPrevF);
+   cvReleaseImage(&p_iHiF);
+   cvReleaseImage(&p_iLowF);
+   cvReleaseImage(&p_iScratch);
+   cvReleaseImage(&p_iScratch2);
+   cvReleaseImage(&p_iGray1);
+   cvReleaseImage(&p_iGray2);
+   cvReleaseImage(&p_iGray3);
+   cvReleaseImage(&p_iLow1);
+   cvReleaseImage(&p_iLow2);
+   cvReleaseImage(&p_iLow3);
+   cvReleaseImage(&p_iHi1);
+   cvReleaseImage(&p_iHi2);
+   cvReleaseImage(&p_iHi3);
+   cvReleaseImage(&p_iMaskT);
+}
+
+
+
+
+// ===========================================
+// 
+// ===========================================   
+void RGBSubstractor::setHighThreshold() {
+   cvConvertScale(p_iDiffF, p_iScratch, m_highThresholdScale);
+   cvAdd(p_iScratch, p_iAvgF, p_iHiF);
+   cvSplit(p_iHiF, p_iHi1, p_iHi2, p_iHi3, 0);
+}
+
+// ===========================================
+// 
+// ===========================================
+void RGBSubstractor::setLowThreshold() {
+   cvConvertScale(p_iDiffF, p_iScratch, m_lowThresholdScale);
+   cvSub(p_iAvgF, p_iScratch, p_iLowF);
+   cvSplit(p_iLowF, p_iLow1, p_iLow2, p_iLow3, 0);
+}
