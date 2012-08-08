@@ -13,6 +13,7 @@
 #include <ntk/utils/debug.h>
 #include <ntk/utils/opencv_utils.h>
 #include <QObject>
+#include <QThread>
 
 #include "MainWindow.h"
 #include "RGBSubstractor.h"
@@ -20,19 +21,22 @@
 using namespace ntk;
 using namespace cv;
 
-class BackgroundSubstraction : public QObject {
+
+
+class KinectThread : public QThread {
    Q_OBJECT
-
+      
 public:
-   explicit BackgroundSubstraction(QObject *parent = 0);
-   ~BackgroundSubstraction();
+   void run();
+   void setMainWindow(MainWindow * window) { p_mainWindow = window; }
 
-   private slots:
-
+signals:
+   void updatedImageData();
+   
 protected:
    void initialize();
    void receiveImages();
-
+   
    MainWindow * p_mainWindow;
 
    FreenectGrabber * p_freenectGrabber;
@@ -40,6 +44,28 @@ protected:
    RGBDImage m_firstFrame;
    
    RGBSubstractor m_rgbSubstractor;
+   
+};
+
+
+
+class BackgroundSubstraction : public QObject {
+   Q_OBJECT
+
+public:
+   explicit BackgroundSubstraction(QObject *parent = 0);
+   ~BackgroundSubstraction();
+   
+   MainWindow * mainWindow() { return p_mainWindow; }
+
+private slots:
+
+protected:
+   void initialize();
+   
+   KinectThread * p_kinectThread;
+   MainWindow * p_mainWindow;
+   
 };
 
 

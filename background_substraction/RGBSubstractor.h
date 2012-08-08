@@ -17,6 +17,7 @@ public:
    ~RGBSubstractor();
    
    void initialize(IplImage * i);
+   void resetImages();
    void accumulateBackground(IplImage * i);
    void createBackgroundModels();
    void backgroundDifference(IplImage * i, IplImage * iMask);

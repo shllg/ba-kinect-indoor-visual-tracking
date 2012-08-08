@@ -33,11 +33,6 @@ void RGBSubstractor::initialize(IplImage * i) {
    p_iHi1 = cvCreateImage(size, IPL_DEPTH_32F, 1);
    p_iHi2 = cvCreateImage(size, IPL_DEPTH_32F, 1);
    p_iHi3 = cvCreateImage(size, IPL_DEPTH_32F, 1);
-   cvZero(p_iAvgF);
-   cvZero(p_iDiffF);
-   cvZero(p_iPrevF);
-   cvZero(p_iHiF);
-   cvZero(p_iLowF);
    m_iCount = 0.00001; // using float instead of integer prevents a possible
                        // devision by zero
 
@@ -47,8 +42,22 @@ void RGBSubstractor::initialize(IplImage * i) {
    p_iGray2 = cvCreateImage(size, IPL_DEPTH_32F, 1);
    p_iGray3 = cvCreateImage(size, IPL_DEPTH_32F, 1);
    p_iMaskT = cvCreateImage(size, IPL_DEPTH_8U, 1);
+   
+   resetImages();
+}
+
+
+// ===========================================
+// 
+// ===========================================
+void RGBSubstractor::resetImages() {
+   cvZero(p_iAvgF);
+   cvZero(p_iDiffF);
+   cvZero(p_iPrevF);
+   cvZero(p_iHiF);
+   cvZero(p_iLowF);
    cvZero(p_iScratch);
-   cvZero(p_iScratch2);
+   cvZero(p_iScratch2);   
 }
 
 // ===========================================
