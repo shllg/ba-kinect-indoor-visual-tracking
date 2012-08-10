@@ -33,8 +33,6 @@ void RGBSubstractor::initialize(IplImage * i) {
    p_iHi1 = cvCreateImage(size, IPL_DEPTH_32F, 1);
    p_iHi2 = cvCreateImage(size, IPL_DEPTH_32F, 1);
    p_iHi3 = cvCreateImage(size, IPL_DEPTH_32F, 1);
-   m_iCount = 0.00001; // using float instead of integer prevents a possible
-                       // devision by zero
 
    p_iScratch = cvCreateImage(size, IPL_DEPTH_32F, 3);
    p_iScratch2 = cvCreateImage(size, IPL_DEPTH_32F, 3);
@@ -51,6 +49,16 @@ void RGBSubstractor::initialize(IplImage * i) {
 // 
 // ===========================================
 void RGBSubstractor::resetImages() {
+   //cvSet(p_iAvgF, cvScalar(0,0,0));
+   //cvSet(p_iDiffF, cvScalar(0,0,0));
+   //cvSet(p_iPrevF, cvScalar(0,0,0));
+   //cvSet(p_iHiF, cvScalar(0,0,0));
+   //cvSet(p_iLowF, cvScalar(0,0,0));
+   //cvSet(p_iScratch, cvScalar(0,0,0));
+   //cvSet(p_iScratch2, cvScalar(0,0,0));
+   m_iCount = 0.00001; // using float instead of integer prevents a possible
+                       // devision by zero
+   
    cvZero(p_iAvgF);
    cvZero(p_iDiffF);
    cvZero(p_iPrevF);
@@ -58,6 +66,18 @@ void RGBSubstractor::resetImages() {
    cvZero(p_iLowF);
    cvZero(p_iScratch);
    cvZero(p_iScratch2);   
+   
+   //cvZero(p_iLow1);
+   //cvZero(p_iLow2);   
+   //cvZero(p_iLow3);   
+   //cvZero(p_iHi1);   
+   //cvZero(p_iHi2);   
+   //cvZero(p_iHi3);   
+   //cvZero(p_iGray1);   
+   //cvZero(p_iGray2);   
+   //cvZero(p_iGray3);  
+   //
+   //cvZero(p_iMaskT);      
 }
 
 // ===========================================

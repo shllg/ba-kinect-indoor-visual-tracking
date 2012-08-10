@@ -67,32 +67,15 @@ void KinectThread::receiveImages() {
    processor.setFilterFlag(RGBDProcessorFlags::ComputeKinectDepthBaseline, true);
    
    // config and first frame
-   float start_frame_counter = 0.0f;
+   float start_frame_counter = 100.0f;
    float max_start_frames = 100.0f;
    p_freenectGrabber->waitForNextFrame();
    p_freenectGrabber->copyImageTo(m_currentFrame);
    processor.processImage(m_currentFrame);
    IplImage iplFrame = (IplImage) m_currentFrame.rgbRef();
    
-   // initialize substractor with first image frame
-   m_rgbSubstractor.initialize(&iplFrame);
-   
-   // make background accumulation
-   //cout << "Accuulate statistics for background image..." << endl;
-   //cout << "Stats: starting..." << flush;
-   //for(; start_frame_counter < max_start_frames; start_frame_counter++) {
-   //   cout << "\rDone: " << (int)(start_frame_counter * 100 / max_start_frames) << "\%                         \r" << flush;
-   //             
-   //   p_freenectGrabber->waitForNextFrame();
-   //   p_freenectGrabber->copyImageTo(m_currentFrame);
-   //   processor.processImage(m_currentFrame);
-   //   iplFrame = (IplImage) m_currentFrame.rgbRef();
-   //   m_rgbSubstractor.accumulateBackground(&iplFrame);
-   //}            
-   //cout << "\rDone: finished..." << flush;
-   //cout << endl;
-   
    // create background models
+   m_rgbSubstractor.initialize(&iplFrame);
    IplImage * iMask = cvCreateImage(cvGetSize(&iplFrame), IPL_DEPTH_8U, 1);
    IplImage * resultImage = cvCreateImage(cvGetSize(&iplFrame), iplFrame.depth, iplFrame.nChannels);
    int createModel = 0;
