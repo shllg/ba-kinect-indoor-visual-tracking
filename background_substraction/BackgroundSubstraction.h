@@ -17,6 +17,7 @@
 
 #include "MainWindow.h"
 #include "RGBSubstractor.h"
+#include "AdvancedRGBSubstractor.h"
 
 using namespace ntk;
 using namespace cv;
@@ -44,6 +45,7 @@ protected:
    RGBDImage m_firstFrame;
    
    RGBSubstractor m_rgbSubstractor;
+   AdvancedRGBSubstractor m_advancedRgbSubstractor;
    
 };
 

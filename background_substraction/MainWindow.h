@@ -17,8 +17,14 @@ public:
    explicit MainWindow(QObject *parent = 0);
    ~MainWindow();
    
-   void updateImage1Mat3b(cv::Mat3b image);
-   void updateImage2Mat3b(cv::Mat3b image);
+   void updateImage1(cv::Mat3b image);
+   void updateImage1(cv::Mat_<double> image);
+   void updateImage2(cv::Mat3b image);
+   void updateImage2(cv::Mat_<double> image);
+   void updateImage3(cv::Mat3b image);
+   void updateImage3(cv::Mat_<double> image);
+   void updateImage4(cv::Mat3b image);
+   void updateImage4(cv::Mat_<double> image);
    void updateBackgroundCreateStatus(int percentage);
    
    void setCreateBackground(bool val) { m_createBackground = val; };
@@ -39,8 +45,12 @@ protected:
    
    QLabel * p_image1;
    QLabel * p_image2;
+   QLabel * p_image3;
+   QLabel * p_image4;
    QImage m_imageData1;
    QImage m_imageData2;
+   QImage m_imageData3;
+   QImage m_imageData4;
    
    // control section
    QWidget * p_controlsWidget;

@@ -10,14 +10,15 @@ MainWindow::MainWindow(QObject *parent) {
    m_createBackground = false;
    
    setWindowTitle(tr("background substraction"));
-   resize(1000, 750);
+   resize(1300, 750);
    
    // set layout
    p_centralWidget = new QWidget(this);
    p_layout = new QGridLayout();
    p_layout->setSpacing(0);
    p_layout->setColumnMinimumWidth(0, 500);
-   p_layout->setColumnMinimumWidth(1, 200);
+   p_layout->setColumnMinimumWidth(1, 500);
+   p_layout->setColumnMinimumWidth(2, 300);
    p_centralWidget->setLayout(p_layout);
    setCentralWidget(p_centralWidget);
    
@@ -38,6 +39,22 @@ MainWindow::MainWindow(QObject *parent) {
    p_image2->resize(500, 375);
    p_layout->addWidget(p_image2, 1, 0);
    
+   p_image3 = new QLabel;
+   p_image3->setBackgroundRole(QPalette::Base);
+   p_image3->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+   p_image3->setScaledContents(true);
+   p_image3->setMargin(0);
+   p_image3->resize(500, 375);
+   p_layout->addWidget(p_image3, 0, 1);
+   
+   p_image4 = new QLabel;
+   p_image4->setBackgroundRole(QPalette::Base);
+   p_image4->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+   p_image4->setScaledContents(true);
+   p_image4->setMargin(0);
+   p_image4->resize(500, 375);
+   p_layout->addWidget(p_image4, 1, 1);
+   
    // initialize control section
    initializeControls();
 }
@@ -57,7 +74,7 @@ void MainWindow::initializeControls() {
    p_controlsWidgetLayout = new QVBoxLayout(p_controlsWidget);
    p_controlsWidgetLayout->setAlignment(Qt::AlignTop);
    p_controlsWidget->setLayout(p_controlsWidgetLayout);
-   p_layout->addWidget(p_controlsWidget, 0, 1, 2, 1);
+   p_layout->addWidget(p_controlsWidget, 0, 2, 2, 1);
    
    // create percentage label
    p_labelStatusCreateBackground = new QLabel(this);
@@ -84,6 +101,8 @@ void MainWindow::slotCreateBackground() {
 void MainWindow::slotNewImageData() {
    p_image1->setPixmap(QPixmap::fromImage(m_imageData1));
    p_image2->setPixmap(QPixmap::fromImage(m_imageData2));
+   p_image3->setPixmap(QPixmap::fromImage(m_imageData3));
+   p_image4->setPixmap(QPixmap::fromImage(m_imageData4));
 }
 
 
@@ -101,19 +120,16 @@ void MainWindow::updateBackgroundCreateStatus(int percentage) {
 // ===========================================
 // 
 // ===========================================
-void MainWindow::updateImage1Mat3b(cv::Mat3b image) {
-   m_imageData1 = mat3b2QImage(image);
-   //p_image1->setPixmap(QPixmap::fromImage());
-}
+void MainWindow::updateImage1(cv::Mat3b image) { m_imageData1 = mat3b2QImage(image); }
+void MainWindow::updateImage1(cv::Mat_<double> image) { m_imageData1 = matFloat2QImage(image); }
+void MainWindow::updateImage2(cv::Mat3b image) { m_imageData2 = mat3b2QImage(image); }
+void MainWindow::updateImage2(cv::Mat_<double> image) { m_imageData2 = matFloat2QImage(image); }
+void MainWindow::updateImage3(cv::Mat3b image) { m_imageData3 = mat3b2QImage(image); }
+void MainWindow::updateImage3(cv::Mat_<double> image) { m_imageData3 = matFloat2QImage(image); }
+void MainWindow::updateImage4(cv::Mat3b image) { m_imageData4 = mat3b2QImage(image); }
+void MainWindow::updateImage4(cv::Mat_<double> image) { m_imageData4 = matFloat2QImage(image); }
 
 
-// ===========================================
-// 
-// ===========================================
-void MainWindow::updateImage2Mat3b(cv::Mat3b image) {
-   m_imageData2 = mat3b2QImage(image);
-   //p_image2->setPixmap(QPixmap::fromImage(mat3b2QImage(image)));
-}
 
 
 // ===========================================

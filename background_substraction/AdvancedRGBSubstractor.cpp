@@ -12,14 +12,35 @@ AdvancedRGBSubstractor::AdvancedRGBSubstractor(QObject *parent) {
 // destructor
 // ===========================================
 AdvancedRGBSubstractor::~AdvancedRGBSubstractor() {
-   
+   if(p_yuvImage) cvReleaseImage(&p_yuvImage);
+   delete [] p_cb;   
 }
 
 // ===========================================
 // initialize method, needs the first frame
 // ===========================================
 void AdvancedRGBSubstractor::initialize(IplImage * i) {
+   p_yuvImage = cvCloneImage(i);
+	//p_iMask = cvCreateImage( cvGetSize(i), IPL_DEPTH_8U, 1 );
+	//cvSet(p_iMask,cvScalar(255));
    
+   m_imageLength = i->width * i->height;
+   p_cb = new codeBook[m_imageLength];
+   m_numberChannels = CHANNELS;
+   
+   for(int f = 0; f < m_imageLength; f++) {
+      p_cb[f].numEntries = 0;
+   }
+   for(int n = 0; n < m_numberChannels; n++) {
+      m_cbBounds[n] = 10;    // learning boundaries factor
+   }
+   
+   // allow threshold settings for all channels simultaneously
+   m_channelsActive[0] = true;
+   m_channelsActive[1] = true;
+   m_channelsActive[2] = true;
+   
+   // m_maxMod, m_minMod;
 }
 
 
@@ -28,17 +49,40 @@ void AdvancedRGBSubstractor::initialize(IplImage * i) {
 // 
 // ===========================================   
 void AdvancedRGBSubstractor::accumulateBackground(IplImage * i) {
-   
+   // convert to YUV image
+   //cvCvtColor(i, p_yuvImage, CV_BGR2YCrCb);
+   //p_Color = (uchar *)((p_yuvImage)->imageData);
+   //for(int c = 0; c < m_imageLength; c++) {
+   //   updateCodebook(p_Color, p_cb[c], m_cbBounds, m_numberChannels);
+   //   p_Color += 3;
+   //}
 }
 
 // ===========================================
 // 
 // ===========================================
-void AdvancedRGBSubstractor::clearStaleEntries() {
-   
+int AdvancedRGBSubstractor::clearStaleEntries() {
+   return 0;//clearStaleEntries(*p_cb);
+}
+
+// ===========================================
+// 
+// ===========================================
+void AdvancedRGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
+   //cvCvtColor(i, p_yuvImage, CV_BGR2YCrCb);
+   //uchar maskPixelCodeBook;
+	//p_Color = (uchar *)((p_yuvImage)->imageData);            // 3 channel yuv image
+	//uchar *pMask = (uchar *)((iMask)->imageData);    // 1 channel image
+   //
+   //for(int c = 0; c < m_imageLength; c++) {
+   //   maskPixelCodeBook = backgroundDifference(p_Color, p_cb[c], m_numberChannels, m_minMod, m_maxMod);
+   //   *pMask++ = maskPixelCodeBook;
+   //   p_Color += 3;
+   //}
 }
 
 
+// protected
 
 // ===========================================
 // 
@@ -51,12 +95,17 @@ int AdvancedRGBSubstractor::updateCodebook(uchar * p, codeBook &c, unsigned * cb
    
    // set high and low boundaries
    int n = 0;
-   unsigned int hight[3], low[3];
+   unsigned int high[3], low[3];
    for(; n < numChannels; n++) {
+      // high
       high[n] = *(p+n) + *(cbBounds+n);
       if(high[n] > 255) high[n] = 255;
-      low[n] = *(p+n) - *(cbBounds+n);
-      if(low[n] < 0) low[n] = 0;
+      
+      // low
+      if(*(p+n) - *(cbBounds+n) <= 0)
+         low[n] = 0;
+      else
+         low[n] = *(p+n) - *(cbBounds+n);
    }
    
    // check if data is inside of mac and min boundaries
@@ -79,7 +128,7 @@ int AdvancedRGBSubstractor::updateCodebook(uchar * p, codeBook &c, unsigned * cb
             if(c.cb[i]->max[n] < *(p+n)) {
                c.cb[i]->max[n] = *(p+n);
             } else if(c.cb[i]->min[n] > *(p+n)) {
-               c.cb[i]->min[i] = *(p+n)
+               c.cb[i]->min[i] = *(p+n);
             }
          }
          break;   // break prevents i from increment > if i == c.numEntries 
@@ -135,5 +184,70 @@ int AdvancedRGBSubstractor::updateCodebook(uchar * p, codeBook &c, unsigned * cb
 // 
 // ===========================================
 int AdvancedRGBSubstractor::clearStaleEntries(codeBook &c) {
+   int staleThresh = c.t >> 1;            // rule of thumb, half of the total running time (counts)
+   int *keep = new int[c.numEntries];     // tracks which entries will be kept
+   int keepCount = 0;
+   
+   // look which entries are too stale
+   for(int i = 0; i < c.numEntries; i++) {
+      if(c.cb[i]->stale > staleThresh) {
+         keep[i] = 0;   // mark for destruction
+      } else {
+         keep[i] = 1;   // mark for keeping
+         keepCount += 1;
+      }
+   }   
+   
+   // save only "good" ones in the result
+   c.t = 0;
+   code_element **elements = new code_element * [keepCount];
+   int index = 0;
+   for(int j = 0; j < c.numEntries; j++) {
+      // if marked to keep
+      if(keep[j]) { 
+         // kept entries are reseted
+         elements[index] = c.cb[j];
+         elements[index]->stale = 0;
+         elements[index]->t_last_update = 0;
+         index += 1;
+      }
+   }
+   
+   // clean up
+   delete [] keep;
+   delete [] c.cb;
+   c.cb = elements;
+   int numCleared = c.numEntries - keepCount;
+   c.numEntries = keepCount;
+   
+   // return number of cleared entries
+   return numCleared;
+}
+
+// ===========================================
+// 
+// ===========================================
+uchar AdvancedRGBSubstractor::backgroundDifference(uchar * p, codeBook &c, int numChannels, int * minMod, int * maxMod) {
+   int matchChannels;
+   
+   // see if this pixel matches an existing codeword
+   int i = 0;
+   for(; i < c.numEntries; i++) {
+      matchChannels = 0;
+      for(int n = 0; n < numChannels; n++) {
+         if((c.cb[i]->min[n] - minMod[n] <= *(p+n)) && (*(p+n) <= c.cb[i]->max[n] + maxMod[n]))
+            matchChannels += 1;
+         else
+            break;
+      }
+      if(matchChannels == numChannels) {
+         break;
+      }
+   }
+   
+   // return 255 if matches completely or zero if not
+   if(i >= c.numEntries) return 255;
    return 0;
 }
+
+

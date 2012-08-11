@@ -37,14 +37,28 @@ public:
    
    void initialize(IplImage * i);
    void accumulateBackground(IplImage * i);
-   void clearStaleEntries();
+   int clearStaleEntries();
+   void backgroundDifference(IplImage * i, IplImage * iMask);   
    
 private slots:
 
 protected:
    int updateCodebook(uchar * p, codeBook &c, unsigned * cbBounds, int numChannels);
    int clearStaleEntries(codeBook &c);
+   uchar backgroundDifference(uchar * p, codeBook &c, int numChannels, int * minMod, int * maxMod);
       
+   IplImage * p_yuvImage;     // YUV converted image
+   uchar * p_Color;           // YUV pointer
+   int m_imageLength;         // image width * height
+   codeBook * p_cb;           // the codebook
+   
+   // for codebook method
+   unsigned m_cbBounds[CHANNELS];   // code book boundaries for learning
+   bool m_channelsActive[CHANNELS]; // sets what channels should be adjusted for background boundaries
+   int m_numberChannels;            // number of channels as member
+   
+   int m_maxMod[CHANNELS];          // adds number onto max level for determining foreground
+   int m_minMod[CHANNELS];          // subtracts number from min level for determining foreground 
 };
   
 #endif //ADVANCEDRGBSUBSTRACTOR_H
