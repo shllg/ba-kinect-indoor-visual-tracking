@@ -95,12 +95,13 @@ void MainWindow::initializeControls() {
    
    // create radios
    p_radio_color_both = new QRadioButton("color both", misc_control_box);
-   p_radio_color_both->toggle();
+   //p_radio_color_both->toggle();
    misc_control_layout->addWidget(p_radio_color_both, 0);
    p_radio_sw_both = new QRadioButton("depth both", misc_control_box);
    misc_control_layout->addWidget(p_radio_sw_both, 0);
    p_radio_simple = new QRadioButton("simple color/bw", misc_control_box);
    misc_control_layout->addWidget(p_radio_simple, 0);
+   p_radio_simple->toggle(); // TODO: REMOVE THIS
    p_radio_advanced = new QRadioButton("advanced color/bw", misc_control_box);
    misc_control_layout->addWidget(p_radio_advanced, 0);
      

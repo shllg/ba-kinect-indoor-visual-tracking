@@ -111,6 +111,7 @@ void KinectThread::receiveImages() {
    
    // create background models
    m_rgbSubstractor.initialize(&iplFrame_color);
+   m_bwSubstractor.initialize(&iplFrame_depth);
    m_advancedYUVSubstractor.initialize(&iplFrame_color);
    // TODO: initialize simple bw with depth
    // TODO: initialize advanced bw with depth
@@ -144,14 +145,14 @@ void KinectThread::receiveImages() {
          
          // reset models
          m_rgbSubstractor.resetImages();
+         m_bwSubstractor.resetImages();
          // TODO: reset advanced rgb 
-         // TODO: reset simple bw 
          // TODO: reset advanced bw 
       }
       if(start_frame_counter < max_start_frames) {
          m_rgbSubstractor.accumulateBackground(&iplFrame_color);
+         m_bwSubstractor.accumulateBackground(&iplFrame_depth);
          m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);  
-         // TODO: accumulate simple BW
          // TODO: accumulate advanced BW
        
          //increment
@@ -161,7 +162,7 @@ void KinectThread::receiveImages() {
       } else if(createModel) {
          createModel = 0;
          m_rgbSubstractor.createBackgroundModels();
-         // TODO: create BW bg model
+         m_bwSubstractor.createBackgroundModels();
          m_advancedYUVSubstractor.clearStaleEntries();
          // TODO: clear BW stale entries
       }
@@ -221,7 +222,7 @@ void KinectThread::receiveImages() {
             break;
          case JUST_SIMPLE:
             m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
-            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskRight); // TODO: call bw
+            m_bwSubstractor.backgroundDifference(&iplFrame_depth, iMaskRight);
             break;
          case JUST_ADVANCED:
             m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
