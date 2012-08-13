@@ -40,6 +40,9 @@ public:
    int clearStaleEntries();
    void backgroundDifference(IplImage * i, IplImage * iMask);   
    
+   void setMaxMod(int channel, int val) { m_maxMod[channel] = val; };
+   void setMinMod(int channel, int val) { m_minMod[channel] = val; };
+   
 private slots:
 
 protected:

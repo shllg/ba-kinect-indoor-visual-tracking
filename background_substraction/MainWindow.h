@@ -4,10 +4,13 @@
 #include <QtGui/QMainWindow>
 #include <QGridLayout>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 #include <QWidget>
 #include <QLabel>
 #include <QImage>
 #include <QPushButton>
+#include <QGroupBox>
+#include <QSlider>
 #include <cv.h>
 
 class MainWindow : public QMainWindow {
@@ -29,6 +32,13 @@ public:
    
    void setCreateBackground(bool val) { m_createBackground = val; };
    bool createBackground() { return m_createBackground; }
+   
+   int advMaxMod1() { return p_adv_max_mod_1->value(); }
+   int advMaxMod2() { return p_adv_max_mod_2->value(); }
+   int advMaxMod3() { return p_adv_max_mod_3->value(); }
+   int advMinMod1() { return p_adv_min_mod_1->value(); }
+   int advMinMod2() { return p_adv_min_mod_2->value(); }
+   int advMinMod3() { return p_adv_min_mod_3->value(); }
    
 private slots:
    void slotCreateBackground();
@@ -58,6 +68,20 @@ protected:
    
    QLabel * p_labelStatusCreateBackground;
    QPushButton * p_btnCreateBackground;
+   
+   QGroupBox * p_adv_group_box;
+   QSlider * p_adv_max_mod_1;
+   QSlider * p_adv_max_mod_2;
+   QSlider * p_adv_max_mod_3;
+   QSlider * p_adv_min_mod_1;
+   QSlider * p_adv_min_mod_2;
+   QSlider * p_adv_min_mod_3;
+   QLabel * p_adv_max_mod_1_label;
+   QLabel * p_adv_max_mod_2_label;
+   QLabel * p_adv_max_mod_3_label;
+   QLabel * p_adv_min_mod_1_label;
+   QLabel * p_adv_min_mod_2_label;
+   QLabel * p_adv_min_mod_3_label;
    
    // algorithm configuration
    bool m_createBackground;

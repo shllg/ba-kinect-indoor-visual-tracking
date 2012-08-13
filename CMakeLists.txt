@@ -5,6 +5,8 @@ cmake_minimum_required(VERSION 2.6)
 
 PROJECT(ba_sascha_hillig)
 
+set(CMAKE_BUILD_TYPE Debug) # define as debug mode
+
 SET(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/bin)
 SET(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/lib)
 

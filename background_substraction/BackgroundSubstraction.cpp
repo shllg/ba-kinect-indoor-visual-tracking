@@ -35,7 +35,14 @@ void BackgroundSubstraction::initialize() {
 // destructor
 // ===========================================
 BackgroundSubstraction::~BackgroundSubstraction() {
-   
+   if(p_kinectThread) {
+      p_kinectThread->setShouldExit();
+      p_kinectThread->exit(0);
+   }
+   while(p_kinectThread->isRunning());             // wait for kinect thread to finish
+
+   delete p_kinectThread;
+   delete p_mainWindow;
 }
 
 
@@ -43,6 +50,27 @@ BackgroundSubstraction::~BackgroundSubstraction() {
 // //////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////
+
+// ===========================================
+// constructor
+// ===========================================
+KinectThread::KinectThread(QObject *parent) {
+   m_shouldExit = false;   
+}
+
+// ===========================================
+// destructor
+// ===========================================
+KinectThread::~KinectThread() {
+   if(p_freenectGrabber) {
+      p_freenectGrabber->setShouldExit();
+      p_freenectGrabber->exit(0);
+   }
+   while(p_freenectGrabber->isRunning());             // wait for grabber thread to finish
+   
+   p_mainWindow = 0;
+   p_freenectGrabber = 0;
+}
 
 
 // ===========================================
@@ -89,7 +117,7 @@ void KinectThread::receiveImages() {
    int createModel = 0;
    
    // application loop
-   while(true) {
+   while(!m_shouldExit) {
       p_freenectGrabber->waitForNextFrame();
       p_freenectGrabber->copyImageTo(m_currentFrame);
       processor.processImage(m_currentFrame);
@@ -102,7 +130,6 @@ void KinectThread::receiveImages() {
          firstRun = true;
          p_mainWindow->setCreateBackground(false);
          m_rgbSubstractor.resetImages();
-         // TODO: reset advanced model
       }
       if(start_frame_counter < max_start_frames) {
          m_rgbSubstractor.accumulateBackground(&iplFrame);
@@ -119,23 +146,38 @@ void KinectThread::receiveImages() {
          firstRun = false;
       }
       if(frameCount % u_acc_frames_at == 0) {
-         
+         m_advancedRgbSubstractor.accumulateBackground(&iplFrame);
       }
       if(frameCount % c_s_e_at == 0) {
+         m_advancedRgbSubstractor.clearStaleEntries();
          frameCount = 0;
       }
       
-      //m_rgbSubstractor.backgroundDifference(&iplFrame, iMask);
+      // set advanced adjustments
+      if(p_mainWindow) {
+         m_advancedRgbSubstractor.setMaxMod(0, p_mainWindow->advMaxMod1());
+         m_advancedRgbSubstractor.setMaxMod(1, p_mainWindow->advMaxMod2());
+         m_advancedRgbSubstractor.setMaxMod(2, p_mainWindow->advMaxMod3());  
+         m_advancedRgbSubstractor.setMinMod(0, p_mainWindow->advMinMod1());
+         m_advancedRgbSubstractor.setMinMod(1, p_mainWindow->advMinMod2());
+         m_advancedRgbSubstractor.setMinMod(2, p_mainWindow->advMinMod3());         
+      }
+      
+      
+      // background difference
+      m_rgbSubstractor.backgroundDifference(&iplFrame, iMask);
+      m_advancedRgbSubstractor.backgroundDifference(&iplFrame, iMaskAdvanced);
       cvSet(resultImage, cvScalar(1));
       cvSet(resultImage, cvScalar(255), iMask);
-      cvSet(resultImageAdvanced, cvScalar(1));
-      cvSet(resultImageAdvanced, cvScalar(255), iMask);
+      //cvSet(resultImageAdvanced, cvScalar(1));
+      //cvSet(resultImageAdvanced, cvScalar(255), iMaskAdvanced);
       
       // view
       cv::Mat3b colorImgRGB(&iplFrame);
       cv::Mat3b colorImgAdvancedRGB(&iplFrame);  
       cv::Mat_<double> maskImgRGB(resultImage);
-      cv::Mat_<double> maskImgAdvancedRGB(resultImageAdvanced);
+      //cv::Mat_<double> maskImgAdvancedRGB(resultImageAdvanced);
+      cv::Mat_<double> maskImgAdvancedRGB(iMaskAdvanced);
       p_mainWindow->updateImage1(colorImgRGB);  
       p_mainWindow->updateImage3(colorImgAdvancedRGB);  
       p_mainWindow->updateImage2(maskImgRGB); 
@@ -143,9 +185,7 @@ void KinectThread::receiveImages() {
       emit updatedImageData();  
       
       // finish loop
-      cout << "end1" << endl;
       frameCount++;
-      cout << "end2" << endl;
       cv::waitKey(10);
    }  
 }

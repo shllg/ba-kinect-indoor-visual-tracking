@@ -28,8 +28,11 @@ class KinectThread : public QThread {
    Q_OBJECT
       
 public:
+   explicit KinectThread(QObject *parent = 0);
+   ~KinectThread();
    void run();
    void setMainWindow(MainWindow * window) { p_mainWindow = window; }
+   void setShouldExit() { m_shouldExit = true; }
 
 signals:
    void updatedImageData();
@@ -37,6 +40,8 @@ signals:
 protected:
    void initialize();
    void receiveImages();
+   
+   bool m_shouldExit;
    
    MainWindow * p_mainWindow;
 
