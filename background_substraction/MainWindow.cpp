@@ -76,21 +76,40 @@ void MainWindow::initializeControls() {
    p_controlsWidget->setLayout(p_controlsWidgetLayout);
    p_layout->addWidget(p_controlsWidget, 0, 2, 2, 1);
    
+   // top group box
+   QVBoxLayout * misc_control_layout = new QVBoxLayout;
+   QGroupBox * misc_control_box = new QGroupBox(tr("general"));
+   misc_control_box->setLayout(misc_control_layout);
+   p_controlsWidgetLayout->addWidget(misc_control_box, 0);
+   
    // create percentage label
    p_labelStatusCreateBackground = new QLabel(this);
    p_labelStatusCreateBackground->setText("0 %");
    p_labelStatusCreateBackground->setAlignment(Qt::AlignHCenter);
-   p_controlsWidgetLayout->addWidget(p_labelStatusCreateBackground);
+   misc_control_layout->addWidget(p_labelStatusCreateBackground);
    
    // create background button
    p_btnCreateBackground = new QPushButton("recreate background", p_controlsWidget);
-   p_controlsWidgetLayout->addWidget(p_btnCreateBackground, 0);
+   misc_control_layout->addWidget(p_btnCreateBackground, 0);
    connect(p_btnCreateBackground, SIGNAL(clicked()), this, SLOT(slotCreateBackground()));
+   
+   // create radios
+   p_radio_color_both = new QRadioButton("color both", misc_control_box);
+   p_radio_color_both->toggle();
+   misc_control_layout->addWidget(p_radio_color_both, 0);
+   p_radio_sw_both = new QRadioButton("depth both", misc_control_box);
+   misc_control_layout->addWidget(p_radio_sw_both, 0);
+   p_radio_simple = new QRadioButton("simple color/bw", misc_control_box);
+   misc_control_layout->addWidget(p_radio_simple, 0);
+   p_radio_advanced = new QRadioButton("advanced color/bw", misc_control_box);
+   misc_control_layout->addWidget(p_radio_advanced, 0);
+     
+   
    
    // create advanced controls
    QGridLayout * adv_controls_layout = new QGridLayout;
    adv_controls_layout->setColumnMinimumWidth(0, 70);
-   adv_controls_layout->setColumnMinimumWidth(1, 25);
+   adv_controls_layout->setColumnMinimumWidth(1, 30);
    p_adv_group_box = new QGroupBox(tr("advanced differencing"));
    p_adv_group_box->setLayout(adv_controls_layout);
    p_controlsWidgetLayout->addWidget(p_adv_group_box, 0);
@@ -194,6 +213,38 @@ void MainWindow::initializeControls() {
    adv_controls_layout->addWidget(p_adv_min_mod_3_label,5,1);
    adv_controls_layout->addWidget(p_adv_min_mod_3,5,2);
    connect(p_adv_min_mod_3, SIGNAL(valueChanged(int)), p_adv_min_mod_3_label, SLOT(setNum(int)));
+   
+   init_value = 1000;
+   QLabel * p_adv_repeat_update_text = new QLabel("update");
+   p_adv_repeat_update_label = new QLabel();   
+   p_adv_repeat_update_label->setNum(init_value);
+   p_adv_repeat_update = new QSlider(Qt::Horizontal);
+   p_adv_repeat_update->setMaximum(4000);
+   p_adv_repeat_update->setMinimum(0);
+   p_adv_repeat_update->setSingleStep(10);
+   p_adv_repeat_update->setPageStep(100);
+   p_adv_repeat_update->setValue(init_value);
+   p_adv_repeat_update->setTickPosition(QSlider::NoTicks);
+   adv_controls_layout->addWidget(p_adv_repeat_update_text,6,0);
+   adv_controls_layout->addWidget(p_adv_repeat_update_label,6,1);
+   adv_controls_layout->addWidget(p_adv_repeat_update,6,2);
+   connect(p_adv_repeat_update, SIGNAL(valueChanged(int)), p_adv_repeat_update_label, SLOT(setNum(int)));
+   
+   init_value = 1000;
+   QLabel * p_adv_repeat_clear_text = new QLabel("clear");
+   p_adv_repeat_clear_label = new QLabel();   
+   p_adv_repeat_clear_label->setNum(init_value);
+   p_adv_repeat_clear = new QSlider(Qt::Horizontal);
+   p_adv_repeat_clear->setMaximum(4000);
+   p_adv_repeat_clear->setMinimum(0);
+   p_adv_repeat_clear->setSingleStep(10);
+   p_adv_repeat_clear->setPageStep(100);
+   p_adv_repeat_clear->setValue(init_value);
+   p_adv_repeat_clear->setTickPosition(QSlider::NoTicks);
+   adv_controls_layout->addWidget(p_adv_repeat_clear_text,7,0);
+   adv_controls_layout->addWidget(p_adv_repeat_clear_label,7,1);
+   adv_controls_layout->addWidget(p_adv_repeat_clear,7,2);
+   connect(p_adv_repeat_clear, SIGNAL(valueChanged(int)), p_adv_repeat_clear_label, SLOT(setNum(int)));
    
 }
 

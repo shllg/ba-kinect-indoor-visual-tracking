@@ -11,7 +11,17 @@
 #include <QPushButton>
 #include <QGroupBox>
 #include <QSlider>
+#include <QRadioButton>
 #include <cv.h>
+
+typedef enum WindowShowMode {
+   COLOR = 0,
+   BLACK_WHITE = 1,
+   JUST_SIMPLE = 2,
+   JUST_ADVANCED = 3
+} WindowShowMode;
+   
+   
 
 class MainWindow : public QMainWindow {
    Q_OBJECT
@@ -39,6 +49,16 @@ public:
    int advMinMod1() { return p_adv_min_mod_1->value(); }
    int advMinMod2() { return p_adv_min_mod_2->value(); }
    int advMinMod3() { return p_adv_min_mod_3->value(); }
+   int advRepeatUpdate() { return p_adv_repeat_update->value(); };
+   int advRepeatClear() { return p_adv_repeat_clear->value(); };
+   
+   WindowShowMode windowMode() {
+     if(p_radio_color_both->isChecked()) return COLOR;
+     else if(p_radio_sw_both->isChecked()) return BLACK_WHITE;
+     else if(p_radio_simple->isChecked()) return JUST_SIMPLE;
+     else if(p_radio_advanced->isChecked()) return JUST_ADVANCED;
+     else return COLOR;
+   };
    
 private slots:
    void slotCreateBackground();
@@ -62,13 +82,19 @@ protected:
    QImage m_imageData3;
    QImage m_imageData4;
    
-   // control section
+   // control section - misc
    QWidget * p_controlsWidget;
    QVBoxLayout * p_controlsWidgetLayout;
    
    QLabel * p_labelStatusCreateBackground;
    QPushButton * p_btnCreateBackground;
    
+   QRadioButton * p_radio_color_both;
+   QRadioButton * p_radio_sw_both;
+   QRadioButton * p_radio_simple;
+   QRadioButton * p_radio_advanced;
+   
+   // control section - advanced algorithm
    QGroupBox * p_adv_group_box;
    QSlider * p_adv_max_mod_1;
    QSlider * p_adv_max_mod_2;
@@ -82,6 +108,12 @@ protected:
    QLabel * p_adv_min_mod_1_label;
    QLabel * p_adv_min_mod_2_label;
    QLabel * p_adv_min_mod_3_label;
+
+   QSlider * p_adv_repeat_update;
+   QSlider * p_adv_repeat_clear;
+   QLabel * p_adv_repeat_update_label;
+   QLabel * p_adv_repeat_clear_label;
+   
    
    // algorithm configuration
    bool m_createBackground;

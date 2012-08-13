@@ -127,7 +127,16 @@ void RGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
    cvOr(iMask, p_iMaskT, iMask);
    
    // invert the result
-   cvSubRS(iMask, cvScalar(255), iMask);
+	uchar *pMask = (uchar *)((iMask)->imageData);    // 1 channel image
+   int imgLength = i->width * i->height;
+   
+   for(int c = 0; c < imgLength; c++) {
+      if(*pMask <= 1) 
+         *pMask = 255;
+      else
+         *pMask = 1;
+      pMask++;
+   }
 }
    
 // ===========================================

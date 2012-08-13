@@ -70,7 +70,7 @@ void AdvancedRGBSubstractor::accumulateBackground(IplImage * i) {
 // 
 // ===========================================
 int AdvancedRGBSubstractor::clearStaleEntries() {
-   return 0;//clearStaleEntries(*p_cb);
+   return clearStaleEntries(*p_cb);
 }
 
 // ===========================================

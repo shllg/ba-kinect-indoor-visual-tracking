@@ -40,6 +40,7 @@ signals:
 protected:
    void initialize();
    void receiveImages();
+   void connectedComponents(IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);
    
    bool m_shouldExit;
    
@@ -50,7 +51,7 @@ protected:
    RGBDImage m_firstFrame;
    
    RGBSubstractor m_rgbSubstractor;
-   AdvancedRGBSubstractor m_advancedRgbSubstractor;
+   AdvancedRGBSubstractor m_advancedYUVSubstractor;
    
 };
 

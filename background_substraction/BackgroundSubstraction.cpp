@@ -91,11 +91,12 @@ void KinectThread::initialize() {
 // ===========================================
 void KinectThread::receiveImages() {    
    int frameCount = 0;
-   bool firstRun = true;
    float start_frame_counter = 100.0f;
    float max_start_frames = 100.0f;
-   int u_acc_frames_at = 500;
+   int u_acc_frames_at = 100;
    int c_s_e_at = 5000;
+   int createModel = 0;
+   WindowShowMode mode = COLOR;
    
    // initialize rgb processor
    FreenectRGBDProcessor processor;
@@ -105,83 +106,161 @@ void KinectThread::receiveImages() {
    p_freenectGrabber->waitForNextFrame();
    p_freenectGrabber->copyImageTo(m_currentFrame);
    processor.processImage(m_currentFrame);
-   IplImage iplFrame = (IplImage) m_currentFrame.rgbRef();
+   IplImage iplFrame_color = (IplImage) m_currentFrame.rgbRef();
+   IplImage iplFrame_depth = (IplImage) m_currentFrame.depthRef();
    
    // create background models
-   m_rgbSubstractor.initialize(&iplFrame);
-   m_advancedRgbSubstractor.initialize(&iplFrame);
-   IplImage * iMask = cvCreateImage(cvGetSize(&iplFrame), IPL_DEPTH_8U, 1);
-   IplImage * iMaskAdvanced = cvCreateImage(cvGetSize(&iplFrame), IPL_DEPTH_8U, 1);
-   IplImage * resultImage = cvCreateImage(cvGetSize(&iplFrame), IPL_DEPTH_8U, 1);
-   IplImage * resultImageAdvanced = cvCreateImage(cvGetSize(&iplFrame), IPL_DEPTH_8U, 1);
-   int createModel = 0;
+   m_rgbSubstractor.initialize(&iplFrame_color);
+   m_advancedYUVSubstractor.initialize(&iplFrame_color);
+   // TODO: initialize simple bw with depth
+   // TODO: initialize advanced bw with depth
+   
+   // set mask images
+   IplImage * iMaskLeft = cvCreateImage(cvGetSize(&iplFrame_color), IPL_DEPTH_8U, 1);
+   IplImage * iMaskRight = cvCreateImage(cvGetSize(&iplFrame_color), IPL_DEPTH_8U, 1);
+   
+   // determ view mode 
+   // windowMode()
    
    // application loop
    while(!m_shouldExit) {
+      // get next frame
       p_freenectGrabber->waitForNextFrame();
       p_freenectGrabber->copyImageTo(m_currentFrame);
       processor.processImage(m_currentFrame);
-      iplFrame = (IplImage) m_currentFrame.rgbRef();
+      if(p_mainWindow)
+         mode = p_mainWindow->windowMode();
+      
+      // get images
+      iplFrame_color = (IplImage) m_currentFrame.rgbRef();
+      iplFrame_depth = (IplImage) m_currentFrame.depthRef();
+      
       
       // background accumulation
-      if(p_mainWindow->createBackground()) {
+      if(p_mainWindow->createBackground()) {             // if GUI told to recreate images
          start_frame_counter = 0.0f;
          frameCount = 0;
-         firstRun = true;
          p_mainWindow->setCreateBackground(false);
+         
+         // reset models
          m_rgbSubstractor.resetImages();
+         // TODO: reset advanced rgb 
+         // TODO: reset simple bw 
+         // TODO: reset advanced bw 
       }
       if(start_frame_counter < max_start_frames) {
-         m_rgbSubstractor.accumulateBackground(&iplFrame);
-         m_advancedRgbSubstractor.accumulateBackground(&iplFrame);
-         p_mainWindow->updateBackgroundCreateStatus((int)(start_frame_counter * 100 / max_start_frames) + 1);     
+         m_rgbSubstractor.accumulateBackground(&iplFrame_color);
+         m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);  
+         // TODO: accumulate simple BW
+         // TODO: accumulate advanced BW
        
          //increment
+         p_mainWindow->updateBackgroundCreateStatus((int)(start_frame_counter * 100 / max_start_frames) + 1);  // set GUI 
          start_frame_counter += 1.0;
          createModel = 1;
       } else if(createModel) {
          createModel = 0;
          m_rgbSubstractor.createBackgroundModels();
-         m_advancedRgbSubstractor.clearStaleEntries();
-         firstRun = false;
+         // TODO: create BW bg model
+         m_advancedYUVSubstractor.clearStaleEntries();
+         // TODO: clear BW stale entries
       }
-      if(frameCount % u_acc_frames_at == 0) {
-         m_advancedRgbSubstractor.accumulateBackground(&iplFrame);
-      }
-      if(frameCount % c_s_e_at == 0) {
-         m_advancedRgbSubstractor.clearStaleEntries();
-         frameCount = 0;
-      }
+      
       
       // set advanced adjustments
       if(p_mainWindow) {
-         m_advancedRgbSubstractor.setMaxMod(0, p_mainWindow->advMaxMod1());
-         m_advancedRgbSubstractor.setMaxMod(1, p_mainWindow->advMaxMod2());
-         m_advancedRgbSubstractor.setMaxMod(2, p_mainWindow->advMaxMod3());  
-         m_advancedRgbSubstractor.setMinMod(0, p_mainWindow->advMinMod1());
-         m_advancedRgbSubstractor.setMinMod(1, p_mainWindow->advMinMod2());
-         m_advancedRgbSubstractor.setMinMod(2, p_mainWindow->advMinMod3());         
+         m_advancedYUVSubstractor.setMaxMod(0, p_mainWindow->advMaxMod1());
+         m_advancedYUVSubstractor.setMaxMod(1, p_mainWindow->advMaxMod2());
+         m_advancedYUVSubstractor.setMaxMod(2, p_mainWindow->advMaxMod3());  
+         m_advancedYUVSubstractor.setMinMod(0, p_mainWindow->advMinMod1());
+         m_advancedYUVSubstractor.setMinMod(1, p_mainWindow->advMinMod2());
+         m_advancedYUVSubstractor.setMinMod(2, p_mainWindow->advMinMod3());    
+         
+         u_acc_frames_at = p_mainWindow->advRepeatUpdate();    
+         c_s_e_at = p_mainWindow->advRepeatClear(); 
+      }
+      
+
+      // YUV color - reaccumulate & clear
+      if((mode == COLOR || mode == JUST_ADVANCED) && 
+         u_acc_frames_at > 0 && frameCount % u_acc_frames_at == 0) {
+         if(mode == COLOR)
+            m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);
+         else
+            m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);
+      }
+      if((mode == COLOR || mode == JUST_ADVANCED) &&
+         c_s_e_at > 0 && frameCount % c_s_e_at == 0)
+         m_advancedYUVSubstractor.clearStaleEntries();
+      // YUV bw - reaccumulate & clear
+      // TODO: reaccumulate and clear bw
+      if((mode == BLACK_WHITE || mode == JUST_ADVANCED) && 
+         u_acc_frames_at > 0 && frameCount % u_acc_frames_at == 0)
+         u_acc_frames_at = 0; // DUMMY
+      if((mode == BLACK_WHITE || mode == JUST_ADVANCED) &&
+         c_s_e_at > 0 && frameCount % c_s_e_at == 0)
+         c_s_e_at = 0; // DUMMY
+      
+      
+      // reset frame count
+      if(frameCount >= 4000) {
+         frameCount = 0;
       }
       
       
       // background difference
-      m_rgbSubstractor.backgroundDifference(&iplFrame, iMask);
-      m_advancedRgbSubstractor.backgroundDifference(&iplFrame, iMaskAdvanced);
-      cvSet(resultImage, cvScalar(1));
-      cvSet(resultImage, cvScalar(255), iMask);
-      //cvSet(resultImageAdvanced, cvScalar(1));
-      //cvSet(resultImageAdvanced, cvScalar(255), iMaskAdvanced);
+      switch(mode) {
+         case COLOR:
+            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight);         
+            break;
+         case BLACK_WHITE:
+            // TODO: call just bw
+            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight); 
+            break;
+         case JUST_SIMPLE:
+            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskRight); // TODO: call bw
+            break;
+         case JUST_ADVANCED:
+            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight); // TODO: call bw
+            break;
+         default:
+            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight);
+            break;
+      }      
+      
+      
+      // clear mask images
+      connectedComponents(iMaskLeft);
+      connectedComponents(iMaskRight);
       
       // view
-      cv::Mat3b colorImgRGB(&iplFrame);
-      cv::Mat3b colorImgAdvancedRGB(&iplFrame);  
-      cv::Mat_<double> maskImgRGB(resultImage);
-      //cv::Mat_<double> maskImgAdvancedRGB(resultImageAdvanced);
-      cv::Mat_<double> maskImgAdvancedRGB(iMaskAdvanced);
-      p_mainWindow->updateImage1(colorImgRGB);  
-      p_mainWindow->updateImage3(colorImgAdvancedRGB);  
-      p_mainWindow->updateImage2(maskImgRGB); 
-      p_mainWindow->updateImage4(maskImgAdvancedRGB);   
+      if(mode == BLACK_WHITE) {
+         cv::Mat_<double> topLeft(&iplFrame_depth);
+         p_mainWindow->updateImage1(topLeft); 
+      } else {
+         cv::Mat3b topLeft(&iplFrame_color);
+         p_mainWindow->updateImage1(topLeft); 
+      }
+       
+      if(mode == COLOR) {
+         cv::Mat3b topRight(&iplFrame_color);  
+         p_mainWindow->updateImage3(topRight);
+      } else {
+         cv::Mat_<double> topRight(&iplFrame_depth);  
+         p_mainWindow->updateImage3(topRight);
+      }  
+      
+      cv::Mat_<double> bottomLeft(iMaskLeft);
+      p_mainWindow->updateImage2(bottomLeft); 
+      
+      cv::Mat_<double> bottomRight(iMaskRight);
+      p_mainWindow->updateImage4(bottomRight);  
+      
       emit updatedImageData();  
       
       // finish loop
@@ -197,4 +276,19 @@ void KinectThread::run() {
    initialize();
    exec();
 }
+
+// ===========================================
+// 
+// ===========================================
+void KinectThread::connectedComponents(IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {
+   //static CvMemStorage * mem_storage = NULL;
+   //static CvSeq * contours = NULL;
+   
+   int close_itr = 1;
+   
+   // clean up raw mask
+	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );
+	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );   
+}
+
 
