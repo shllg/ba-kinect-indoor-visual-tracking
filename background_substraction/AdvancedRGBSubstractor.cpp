@@ -156,7 +156,7 @@ int AdvancedRGBSubstractor::updateCodebook(uchar * p, codeBook &c, unsigned * cb
    
    // create a new code word if i-for-loop did not break
    if(i == c.numEntries) {
-      code_element **elements = new code_element * [c.numEntries+2];
+      code_element **elements = new code_element * [c.numEntries+1];
       for(int j = 0; j < c.numEntries; j++) {      // copy old entries
          Q_CHECK_PTR(c.cb[j]); 
          Q_ASSERT(c.cb[j]->stale >= 0);

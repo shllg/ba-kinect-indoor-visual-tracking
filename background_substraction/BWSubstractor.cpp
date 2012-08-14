@@ -93,15 +93,6 @@ void BWSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
    //// channel 1
    cvInRange(p_iGray1, p_iLow1, p_iHi1, iMask);
    
-   //
-   //// channel 2
-   //cvInRange(p_iGray2, p_iLow2, p_iHi2, p_iMaskT);
-   //cvOr(iMask, p_iMaskT, iMask);
-   //
-   //// channel 3
-   //cvInRange(p_iGray3, p_iLow3, p_iHi3, p_iMaskT);
-   //cvOr(iMask, p_iMaskT, iMask);
-   
    // invert the result
 	uchar *pMask = (uchar *)((iMask)->imageData);    // 1 channel image
    int imgLength = i->width * i->height;

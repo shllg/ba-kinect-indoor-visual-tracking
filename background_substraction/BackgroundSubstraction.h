@@ -19,6 +19,7 @@
 #include "RGBSubstractor.h"
 #include "BWSubstractor.h"
 #include "AdvancedRGBSubstractor.h"
+#include "AdvancedBWSubtractor.h"
 
 using namespace ntk;
 using namespace cv;
@@ -54,6 +55,7 @@ protected:
    RGBSubstractor m_rgbSubstractor;
    BWSubstractor m_bwSubstractor;
    AdvancedRGBSubstractor m_advancedYUVSubstractor;
+   AdvancedBWSubtractor m_advancedBWSubtractor;
    
 };
 

@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include <QString>
+#include <QFont>
 
 
 // ===========================================
@@ -101,10 +102,9 @@ void MainWindow::initializeControls() {
    misc_control_layout->addWidget(p_radio_sw_both, 0);
    p_radio_simple = new QRadioButton("simple color/bw", misc_control_box);
    misc_control_layout->addWidget(p_radio_simple, 0);
-   p_radio_simple->toggle(); // TODO: REMOVE THIS
    p_radio_advanced = new QRadioButton("advanced color/bw", misc_control_box);
    misc_control_layout->addWidget(p_radio_advanced, 0);
-     
+   p_radio_advanced->toggle(); // TODO: REMOVE THIS
    
    
    // create advanced controls
@@ -118,6 +118,18 @@ void MainWindow::initializeControls() {
    int init_value = 0;
    int min_range = 0;
    int max_range = 20;
+   int pos = 0;
+
+
+   QLabel * p_sep_color = new QLabel("color");
+   adv_controls_layout->addWidget(p_sep_color,pos,0);
+   pos++;
+   
+   QFont font = p_sep_color->font();
+   font.setItalic(true);
+   font.setUnderline(true);
+   font.setWeight(QFont::Light);
+   p_sep_color->setFont(font);
    
    init_value = 3;
    QLabel * adv_max_mod_1_text = new QLabel("modMax1");
@@ -130,10 +142,11 @@ void MainWindow::initializeControls() {
    p_adv_max_mod_1->setPageStep(5);
    p_adv_max_mod_1->setValue(init_value);
    p_adv_max_mod_1->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(adv_max_mod_1_text,0,0);
-   adv_controls_layout->addWidget(p_adv_max_mod_1_label,0,1);
-   adv_controls_layout->addWidget(p_adv_max_mod_1,0,2);
+   adv_controls_layout->addWidget(adv_max_mod_1_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_max_mod_1_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_max_mod_1,pos,2);
    connect(p_adv_max_mod_1, SIGNAL(valueChanged(int)), p_adv_max_mod_1_label, SLOT(setNum(int)));
+   pos++;
    
    init_value = 1;
    QLabel * adv_max_mod_2_text = new QLabel("modMax2");
@@ -146,10 +159,11 @@ void MainWindow::initializeControls() {
    p_adv_max_mod_2->setPageStep(5);
    p_adv_max_mod_2->setValue(init_value);
    p_adv_max_mod_2->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(adv_max_mod_2_text,1,0);
-   adv_controls_layout->addWidget(p_adv_max_mod_2_label,1,1);
-   adv_controls_layout->addWidget(p_adv_max_mod_2,1,2);
+   adv_controls_layout->addWidget(adv_max_mod_2_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_max_mod_2_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_max_mod_2,pos,2);
    connect(p_adv_max_mod_2, SIGNAL(valueChanged(int)), p_adv_max_mod_2_label, SLOT(setNum(int)));
+   pos++;
    
    init_value = 1;
    QLabel * adv_max_mod_3_text = new QLabel("modMax3");
@@ -162,10 +176,11 @@ void MainWindow::initializeControls() {
    p_adv_max_mod_3->setPageStep(5);
    p_adv_max_mod_3->setValue(init_value);
    p_adv_max_mod_3->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(adv_max_mod_3_text,2,0);
-   adv_controls_layout->addWidget(p_adv_max_mod_3_label,2,1);
-   adv_controls_layout->addWidget(p_adv_max_mod_3,2,2);
+   adv_controls_layout->addWidget(adv_max_mod_3_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_max_mod_3_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_max_mod_3,pos,2);
    connect(p_adv_max_mod_3, SIGNAL(valueChanged(int)), p_adv_max_mod_3_label, SLOT(setNum(int)));
+   pos++;
    
    init_value = 10;
    QLabel * adv_min_mod_1_text = new QLabel("modMin1");
@@ -178,10 +193,11 @@ void MainWindow::initializeControls() {
    p_adv_min_mod_1->setPageStep(5);
    p_adv_min_mod_1->setValue(init_value);
    p_adv_min_mod_1->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(adv_min_mod_1_text,3,0);
-   adv_controls_layout->addWidget(p_adv_min_mod_1_label,3,1);
-   adv_controls_layout->addWidget(p_adv_min_mod_1,3,2);
+   adv_controls_layout->addWidget(adv_min_mod_1_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_min_mod_1_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_min_mod_1,pos,2);
    connect(p_adv_min_mod_1, SIGNAL(valueChanged(int)), p_adv_min_mod_1_label, SLOT(setNum(int)));
+   pos++;
    
    init_value = 1;
    QLabel * adv_min_mod_2_text = new QLabel("modMin2");
@@ -194,10 +210,11 @@ void MainWindow::initializeControls() {
    p_adv_min_mod_2->setPageStep(5);
    p_adv_min_mod_2->setValue(init_value);
    p_adv_min_mod_2->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(adv_min_mod_2_text,4,0);
-   adv_controls_layout->addWidget(p_adv_min_mod_2_label,4,1);
-   adv_controls_layout->addWidget(p_adv_min_mod_2,4,2);
+   adv_controls_layout->addWidget(adv_min_mod_2_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_min_mod_2_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_min_mod_2,pos,2);
    connect(p_adv_min_mod_2, SIGNAL(valueChanged(int)), p_adv_min_mod_2_label, SLOT(setNum(int)));
+   pos++;
    
    init_value = 1;
    QLabel * adv_min_mod_3_text = new QLabel("modMin3");
@@ -210,10 +227,59 @@ void MainWindow::initializeControls() {
    p_adv_min_mod_3->setPageStep(5);
    p_adv_min_mod_3->setValue(init_value);
    p_adv_min_mod_3->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(adv_min_mod_3_text,5,0);
-   adv_controls_layout->addWidget(p_adv_min_mod_3_label,5,1);
-   adv_controls_layout->addWidget(p_adv_min_mod_3,5,2);
+   adv_controls_layout->addWidget(adv_min_mod_3_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_min_mod_3_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_min_mod_3,pos,2);
    connect(p_adv_min_mod_3, SIGNAL(valueChanged(int)), p_adv_min_mod_3_label, SLOT(setNum(int)));
+   pos++;
+
+
+   QLabel * p_sep_depth = new QLabel("depth");
+   p_sep_depth->setFont(font);
+   adv_controls_layout->addWidget(p_sep_depth,pos,0);
+   pos++;
+   
+   init_value = 1;
+   QLabel * adv_depth_max_mod = new QLabel("modMax");
+   p_adv_depth_max_mod_label = new QLabel();   
+   p_adv_depth_max_mod_label->setNum(init_value);
+   p_adv_depth_max_mod = new QSlider(Qt::Horizontal);
+   p_adv_depth_max_mod->setMaximum(max_range);
+   p_adv_depth_max_mod->setMinimum(min_range);
+   p_adv_depth_max_mod->setSingleStep(1);
+   p_adv_depth_max_mod->setPageStep(5);
+   p_adv_depth_max_mod->setValue(init_value);
+   p_adv_depth_max_mod->setTickPosition(QSlider::NoTicks);
+   adv_controls_layout->addWidget(adv_depth_max_mod,pos,0);
+   adv_controls_layout->addWidget(p_adv_depth_max_mod_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_depth_max_mod,pos,2);
+   connect(p_adv_depth_max_mod, SIGNAL(valueChanged(int)), p_adv_depth_max_mod_label, SLOT(setNum(int)));
+   pos++;
+   
+   init_value = 1;
+   QLabel * adv_depth_min_mod = new QLabel("modMin");
+   p_adv_depth_min_mod_label = new QLabel();   
+   p_adv_depth_min_mod_label->setNum(init_value);
+   p_adv_depth_min_mod = new QSlider(Qt::Horizontal);
+   p_adv_depth_min_mod->setMaximum(max_range);
+   p_adv_depth_min_mod->setMinimum(min_range);
+   p_adv_depth_min_mod->setSingleStep(1);
+   p_adv_depth_min_mod->setPageStep(5);
+   p_adv_depth_min_mod->setValue(init_value);
+   p_adv_depth_min_mod->setTickPosition(QSlider::NoTicks);
+   adv_controls_layout->addWidget(adv_depth_min_mod,pos,0);
+   adv_controls_layout->addWidget(p_adv_depth_min_mod_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_depth_min_mod,pos,2);
+   connect(p_adv_depth_min_mod, SIGNAL(valueChanged(int)), p_adv_depth_min_mod_label, SLOT(setNum(int)));
+   pos++;
+
+
+   QLabel * p_sep_general = new QLabel("update and clear");
+   p_sep_general->setFont(font);
+   adv_controls_layout->addWidget(p_sep_general,pos,0);
+   pos++;
+   
+   
    
    init_value = 1000;
    QLabel * p_adv_repeat_update_text = new QLabel("update");
@@ -226,10 +292,11 @@ void MainWindow::initializeControls() {
    p_adv_repeat_update->setPageStep(100);
    p_adv_repeat_update->setValue(init_value);
    p_adv_repeat_update->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(p_adv_repeat_update_text,6,0);
-   adv_controls_layout->addWidget(p_adv_repeat_update_label,6,1);
-   adv_controls_layout->addWidget(p_adv_repeat_update,6,2);
+   adv_controls_layout->addWidget(p_adv_repeat_update_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_repeat_update_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_repeat_update,pos,2);
    connect(p_adv_repeat_update, SIGNAL(valueChanged(int)), p_adv_repeat_update_label, SLOT(setNum(int)));
+   pos++;
    
    init_value = 1000;
    QLabel * p_adv_repeat_clear_text = new QLabel("clear");
@@ -242,10 +309,11 @@ void MainWindow::initializeControls() {
    p_adv_repeat_clear->setPageStep(100);
    p_adv_repeat_clear->setValue(init_value);
    p_adv_repeat_clear->setTickPosition(QSlider::NoTicks);
-   adv_controls_layout->addWidget(p_adv_repeat_clear_text,7,0);
-   adv_controls_layout->addWidget(p_adv_repeat_clear_label,7,1);
-   adv_controls_layout->addWidget(p_adv_repeat_clear,7,2);
+   adv_controls_layout->addWidget(p_adv_repeat_clear_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_repeat_clear_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_repeat_clear,pos,2);
    connect(p_adv_repeat_clear, SIGNAL(valueChanged(int)), p_adv_repeat_clear_label, SLOT(setNum(int)));
+   pos++;
    
 }
 

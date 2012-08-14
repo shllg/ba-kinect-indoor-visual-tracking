@@ -3,6 +3,7 @@ QT4_WRAP_CPP(moc_sources
    RGBSubstractor.h
    BWSubstractor.h
    AdvancedRGBSubstractor.h
+   AdvancedBWSubtractor.h
    MainWindow.h
 )
 
@@ -18,6 +19,7 @@ SET(background_substraction_sources ${moc_sources} #${uic_sources}
    RGBSubstractor.cpp RGBSubstractor.h
    BWSubstractor.cpp BWSubstractor.h
    AdvancedRGBSubstractor.cpp AdvancedRGBSubstractor.h
+   AdvancedBWSubtractor.cpp AdvancedBWSubtractor.h
    MainWindow.cpp MainWindow.h
 )
 

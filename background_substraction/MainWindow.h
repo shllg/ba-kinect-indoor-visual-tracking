@@ -49,6 +49,8 @@ public:
    int advMinMod1() { return p_adv_min_mod_1->value(); }
    int advMinMod2() { return p_adv_min_mod_2->value(); }
    int advMinMod3() { return p_adv_min_mod_3->value(); }
+   int advDepthMaxMod() { return p_adv_depth_max_mod->value(); }
+   int advDepthMinMod() { return p_adv_depth_min_mod->value(); }
    int advRepeatUpdate() { return p_adv_repeat_update->value(); };
    int advRepeatClear() { return p_adv_repeat_clear->value(); };
    
@@ -108,6 +110,11 @@ protected:
    QLabel * p_adv_min_mod_1_label;
    QLabel * p_adv_min_mod_2_label;
    QLabel * p_adv_min_mod_3_label;
+   
+   QSlider * p_adv_depth_max_mod;
+   QSlider * p_adv_depth_min_mod;
+   QLabel * p_adv_depth_max_mod_label;
+   QLabel * p_adv_depth_min_mod_label;
 
    QSlider * p_adv_repeat_update;
    QSlider * p_adv_repeat_clear;

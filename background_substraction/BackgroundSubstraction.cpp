@@ -109,19 +109,16 @@ void KinectThread::receiveImages() {
    IplImage iplFrame_color = (IplImage) m_currentFrame.rgbRef();
    IplImage iplFrame_depth = (IplImage) m_currentFrame.depthRef();
    
-   // create background models
-   m_rgbSubstractor.initialize(&iplFrame_color);
-   m_bwSubstractor.initialize(&iplFrame_depth);
-   m_advancedYUVSubstractor.initialize(&iplFrame_color);
-   // TODO: initialize simple bw with depth
-   // TODO: initialize advanced bw with depth
-   
    // set mask images
    IplImage * iMaskLeft = cvCreateImage(cvGetSize(&iplFrame_color), IPL_DEPTH_8U, 1);
    IplImage * iMaskRight = cvCreateImage(cvGetSize(&iplFrame_color), IPL_DEPTH_8U, 1);
    
-   // determ view mode 
-   // windowMode()
+   // create background models
+   m_rgbSubstractor.initialize(&iplFrame_color);
+   m_bwSubstractor.initialize(&iplFrame_depth);
+   m_advancedYUVSubstractor.initialize(&iplFrame_color);
+   m_advancedBWSubtractor.initialize(&iplFrame_depth);
+   
    
    // application loop
    while(!m_shouldExit) {
@@ -153,7 +150,7 @@ void KinectThread::receiveImages() {
          m_rgbSubstractor.accumulateBackground(&iplFrame_color);
          m_bwSubstractor.accumulateBackground(&iplFrame_depth);
          m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);  
-         // TODO: accumulate advanced BW
+         m_advancedBWSubtractor.accumulateBackground(&iplFrame_depth);
        
          //increment
          p_mainWindow->updateBackgroundCreateStatus((int)(start_frame_counter * 100 / max_start_frames) + 1);  // set GUI 
@@ -164,7 +161,7 @@ void KinectThread::receiveImages() {
          m_rgbSubstractor.createBackgroundModels();
          m_bwSubstractor.createBackgroundModels();
          m_advancedYUVSubstractor.clearStaleEntries();
-         // TODO: clear BW stale entries
+         m_advancedBWSubtractor.clearStaleEntries();
       }
       
       
@@ -175,7 +172,10 @@ void KinectThread::receiveImages() {
          m_advancedYUVSubstractor.setMaxMod(2, p_mainWindow->advMaxMod3());  
          m_advancedYUVSubstractor.setMinMod(0, p_mainWindow->advMinMod1());
          m_advancedYUVSubstractor.setMinMod(1, p_mainWindow->advMinMod2());
-         m_advancedYUVSubstractor.setMinMod(2, p_mainWindow->advMinMod3());    
+         m_advancedYUVSubstractor.setMinMod(2, p_mainWindow->advMinMod3());   
+         
+         m_advancedBWSubtractor.setMaxMod(p_mainWindow->advDepthMaxMod());
+         m_advancedBWSubtractor.setMinMod(p_mainWindow->advDepthMinMod());
          
          u_acc_frames_at = p_mainWindow->advRepeatUpdate();    
          c_s_e_at = p_mainWindow->advRepeatClear(); 
@@ -184,12 +184,8 @@ void KinectThread::receiveImages() {
 
       // YUV color - reaccumulate & clear
       if((mode == COLOR || mode == JUST_ADVANCED) && 
-         u_acc_frames_at > 0 && frameCount % u_acc_frames_at == 0) {
-         if(mode == COLOR)
-            m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);
-         else
-            m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);
-      }
+         u_acc_frames_at > 0 && frameCount % u_acc_frames_at == 0)
+         m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);
       if((mode == COLOR || mode == JUST_ADVANCED) &&
          c_s_e_at > 0 && frameCount % c_s_e_at == 0)
          m_advancedYUVSubstractor.clearStaleEntries();
@@ -197,10 +193,10 @@ void KinectThread::receiveImages() {
       // TODO: reaccumulate and clear bw
       if((mode == BLACK_WHITE || mode == JUST_ADVANCED) && 
          u_acc_frames_at > 0 && frameCount % u_acc_frames_at == 0)
-         u_acc_frames_at = 0; // DUMMY
+         m_advancedBWSubtractor.accumulateBackground(&iplFrame_depth);
       if((mode == BLACK_WHITE || mode == JUST_ADVANCED) &&
          c_s_e_at > 0 && frameCount % c_s_e_at == 0)
-         c_s_e_at = 0; // DUMMY
+         m_advancedBWSubtractor.clearStaleEntries();
       
       
       // reset frame count
@@ -216,9 +212,8 @@ void KinectThread::receiveImages() {
             m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight);         
             break;
          case BLACK_WHITE:
-            // TODO: call just bw
-            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
-            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight); 
+            m_bwSubstractor.backgroundDifference(&iplFrame_depth, iMaskLeft);
+            m_advancedBWSubtractor.backgroundDifference(&iplFrame_depth, iMaskRight); 
             break;
          case JUST_SIMPLE:
             m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
@@ -226,7 +221,7 @@ void KinectThread::receiveImages() {
             break;
          case JUST_ADVANCED:
             m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
-            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight); // TODO: call bw
+            m_advancedBWSubtractor.backgroundDifference(&iplFrame_depth, iMaskRight);
             break;
          default:
             m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
@@ -285,7 +280,7 @@ void KinectThread::connectedComponents(IplImage *mask, int poly1_hull0, float pe
    //static CvMemStorage * mem_storage = NULL;
    //static CvSeq * contours = NULL;
    
-   int close_itr = 1;
+   int close_itr = 1; // TODO: this value is important for noise reduction
    
    // clean up raw mask
 	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );
