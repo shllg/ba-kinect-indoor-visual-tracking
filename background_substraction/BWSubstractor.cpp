@@ -5,8 +5,8 @@
 // constructor
 // ===========================================
 BWSubstractor::BWSubstractor(QObject *parent) {
-   m_highThresholdScale = 7.0;
-   m_lowThresholdScale = 6.0;
+   m_highThresholdScale = 15.0;
+   m_lowThresholdScale = 10.0;
 }
 
 // ===========================================
@@ -78,7 +78,7 @@ void BWSubstractor::createBackgroundModels() {
    cvConvertScale(p_iAvgF, p_iAvgF, (double)(1.0/m_iCount));
    cvConvertScale(p_iDiffF, p_iDiffF, (double)(1.0/m_iCount));
    
-   cvAddS(p_iDiffF, cvScalar(1.0), p_iDiffF);
+   //cvAddS(p_iDiffF, cvScalar(1.0), p_iDiffF);
    setHighThreshold();
    setLowThreshold();
 }
