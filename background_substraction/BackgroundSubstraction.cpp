@@ -5,6 +5,10 @@ using namespace std;
 
 #include <cv.h>
 
+//Just some convienience macros
+#define CV_CVX_WHITE	CV_RGB(0xff,0xff,0xff)
+#define CV_CVX_BLACK	CV_RGB(0x00,0x00,0x00)
+
 
 // ===========================================
 // constructor
@@ -82,6 +86,11 @@ void KinectThread::initialize() {
    p_freenectGrabber->start();
 	p_freenectGrabber->setTiltAngle(0);
    
+   p_mem_storage_right = NULL;
+   p_mem_storage_left = NULL;
+   p_contours_right = NULL;
+   p_contours_left = NULL;
+   
    receiveImages();
 }
 
@@ -96,6 +105,7 @@ void KinectThread::receiveImages() {
    int u_acc_frames_at = 100;
    int c_s_e_at = 5000;
    int createModel = 0;
+   float perimScale = 4.0;
    WindowShowMode mode = COLOR;
    
    // initialize rgb processor
@@ -179,6 +189,7 @@ void KinectThread::receiveImages() {
          
          u_acc_frames_at = p_mainWindow->advRepeatUpdate();    
          c_s_e_at = p_mainWindow->advRepeatClear(); 
+         perimScale = (float)(p_mainWindow->connectedCompPerimScale()/10.0);
       }
       
 
@@ -231,8 +242,8 @@ void KinectThread::receiveImages() {
       
       
       // clear mask images
-      connectedComponents(iMaskLeft);
-      connectedComponents(iMaskRight);
+      connectedComponentsLeft(iMaskLeft,1,perimScale);
+      connectedComponentsRight(iMaskRight,1,perimScale);
       
       // view
       if(mode == BLACK_WHITE) {
@@ -276,15 +287,97 @@ void KinectThread::run() {
 // ===========================================
 // 
 // ===========================================
-void KinectThread::connectedComponents(IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {
-   //static CvMemStorage * mem_storage = NULL;
-   //static CvSeq * contours = NULL;
-   
+void KinectThread::connectedComponentsLeft(IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {
+	if( p_mem_storage_left==NULL ) p_mem_storage_left = cvCreateMemStorage(0);
+   else cvClearMemStorage(p_mem_storage_left);
+   connectedComponents(p_mem_storage_left, p_contours_left, mask, poly1_hull0, perimScale, num, bbs, centers);   
+}
+void KinectThread::connectedComponentsRight(IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {
+   if( p_mem_storage_right==NULL ) p_mem_storage_right = cvCreateMemStorage(0);
+   else cvClearMemStorage(p_mem_storage_right);
+   connectedComponents(p_mem_storage_right, p_contours_right, mask, poly1_hull0, perimScale, num, bbs, centers);   
+}
+
+void KinectThread::connectedComponents(CvMemStorage * mem_storage, CvSeq * contours, IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {   
    int close_itr = 1; // TODO: this value is important for noise reduction
+   int contour_approximation_level = 2;
    
    // clean up raw mask
 	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );
-	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );   
+	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );  
+   
+   
+   // find contours around bigger 
+   //return;
+	CvContourScanner scanner = cvStartFindContours(mask,mem_storage,sizeof(CvContour),CV_RETR_EXTERNAL,CV_CHAIN_APPROX_SIMPLE);
+	CvSeq* c;
+	int numCont = 0;
+	while( (c = cvFindNextContour( scanner )) != NULL ) {
+		double len = cvContourPerimeter( c );      
+		double q = (mask->height + mask->width) /perimScale;           //calculate perimeter len threshold
+		if( len < q ) {                                                //Get rid of blob if it's perimeter is too small
+			cvSubstituteContour( scanner, NULL );
+      } else {                                                       //Smooth it's edges if it's large enough
+		   CvSeq* c_new;
+			if(poly1_hull0)                                             //Polygonal approximation of the segmentation
+	            c_new = cvApproxPoly(c,sizeof(CvContour),mem_storage,CV_POLY_APPROX_DP, contour_approximation_level,0);
+			else                                                        //Convex Hull of the segmentation
+				c_new = cvConvexHull2(c,mem_storage,CV_CLOCKWISE,1);
+         cvSubstituteContour( scanner, c_new );
+			numCont++;
+        }
+	}
+	contours = cvEndFindContours( &scanner );
+   
+   // PAINT THE FOUND REGIONS BACK INTO THE IMAGE
+	//cvZero( mask );
+   cvSet(mask, cvScalar(1));
+	IplImage *maskTemp;
+	//CALC CENTER OF MASS AND OR BOUNDING RECTANGLES
+	if(num != NULL)
+	{
+		int N = *num, numFilled = 0, i=0;
+		CvMoments moments;
+		double M00, M01, M10;
+		maskTemp = cvCloneImage(mask);
+		for(i=0, c=contours; c != NULL; c = c->h_next,i++ )
+		{
+			if(i < N) //Only process up to *num of them
+			{
+				cvDrawContours(maskTemp,c,CV_CVX_WHITE, CV_CVX_WHITE,-1,CV_FILLED,8);
+				//Find the center of each contour
+				if(centers != NULL)
+				{
+					cvMoments(maskTemp,&moments,1);
+					M00 = cvGetSpatialMoment(&moments,0,0);
+					M10 = cvGetSpatialMoment(&moments,1,0);
+					M01 = cvGetSpatialMoment(&moments,0,1);
+					centers[i].x = (int)(M10/M00);
+					centers[i].y = (int)(M01/M00);
+				}
+				//Bounding rectangles around blobs
+				if(bbs != NULL)
+				{
+					bbs[i] = cvBoundingRect(c);
+				}
+				cvZero(maskTemp);
+				numFilled++;
+			}
+			//Draw filled contours into mask
+			cvDrawContours(mask,c,CV_CVX_WHITE,CV_CVX_WHITE,-1,CV_FILLED,8); //draw to central mask
+		} //end looping over contours
+		*num = numFilled;
+		cvReleaseImage( &maskTemp);
+	}
+	//ELSE JUST DRAW PROCESSED CONTOURS INTO THE MASK
+	else
+	{
+		for( c=contours; c != NULL; c = c->h_next )
+		{
+			cvDrawContours(mask,c,CV_CVX_WHITE, CV_CVX_BLACK,-1,CV_FILLED,8);
+		}
+	}
+   
 }
 
 

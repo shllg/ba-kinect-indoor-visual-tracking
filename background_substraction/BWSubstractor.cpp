@@ -101,7 +101,7 @@ void BWSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
       if(*pMask <= 1) 
          *pMask = 255;
       else
-         *pMask = 1;
+         *pMask = 0;
       pMask++;
    }
 }

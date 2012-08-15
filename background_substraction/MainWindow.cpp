@@ -315,6 +315,36 @@ void MainWindow::initializeControls() {
    connect(p_adv_repeat_clear, SIGNAL(valueChanged(int)), p_adv_repeat_clear_label, SLOT(setNum(int)));
    pos++;
    
+   // create connected components controls
+   QGridLayout * p_con_group_box_layout = new QGridLayout;
+   p_con_group_box_layout->setColumnMinimumWidth(0, 70);
+   p_con_group_box_layout->setColumnMinimumWidth(1, 30);
+   p_con_group_box = new QGroupBox(tr("connected components"));
+   p_con_group_box->setLayout(p_con_group_box_layout);
+   p_controlsWidgetLayout->addWidget(p_con_group_box, 0);
+   
+   init_value = 10;
+   min_range = 10;
+   max_range = 2000;
+   pos = 0;
+   
+   init_value = 70;
+   QLabel * p_con_perim_label_text = new QLabel("perimeter size");
+   p_con_perim_label = new QLabel();   
+   p_con_perim_label->setNum(init_value);
+   p_con_perim = new QSlider(Qt::Horizontal);
+   p_con_perim->setMaximum(max_range);
+   p_con_perim->setMinimum(min_range);
+   p_con_perim->setSingleStep(1);
+   p_con_perim->setPageStep(5);
+   p_con_perim->setValue(init_value);
+   p_con_perim->setTickPosition(QSlider::NoTicks);
+   p_con_group_box_layout->addWidget(p_con_perim_label_text,pos,0);
+   p_con_group_box_layout->addWidget(p_con_perim_label,pos,1);
+   p_con_group_box_layout->addWidget(p_con_perim,pos,2);
+   connect(p_con_perim, SIGNAL(valueChanged(int)), p_con_perim_label, SLOT(setNum(int)));
+   pos++;
+   
 }
 
 // ===========================================

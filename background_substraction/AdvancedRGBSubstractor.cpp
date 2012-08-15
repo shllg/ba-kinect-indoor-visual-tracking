@@ -260,7 +260,7 @@ uchar AdvancedRGBSubstractor::backgroundDifference(uchar * p, codeBook &c, int n
    
    // return 255 if matches completely or zero if not
    if(i >= c.numEntries) return 255;
-   return 1;
+   return 0;
 }
 
 

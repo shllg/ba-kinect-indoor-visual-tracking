@@ -42,7 +42,10 @@ signals:
 protected:
    void initialize();
    void receiveImages();
-   void connectedComponents(IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);
+   void connectedComponentsLeft(IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);
+   void connectedComponentsRight(IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);
+   void connectedComponents(CvMemStorage * mem_storage, CvSeq * contours, IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);   
+   
    
    bool m_shouldExit;
    
@@ -56,6 +59,11 @@ protected:
    BWSubstractor m_bwSubstractor;
    AdvancedRGBSubstractor m_advancedYUVSubstractor;
    AdvancedBWSubtractor m_advancedBWSubtractor;
+   
+   CvMemStorage * p_mem_storage_right;
+   CvMemStorage * p_mem_storage_left;
+   CvSeq * p_contours_right;
+   CvSeq * p_contours_left;
    
 };
 

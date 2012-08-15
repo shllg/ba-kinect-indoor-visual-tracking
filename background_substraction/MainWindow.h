@@ -53,6 +53,7 @@ public:
    int advDepthMinMod() { return p_adv_depth_min_mod->value(); }
    int advRepeatUpdate() { return p_adv_repeat_update->value(); };
    int advRepeatClear() { return p_adv_repeat_clear->value(); };
+   int connectedCompPerimScale() { return p_con_perim->value(); };
    
    WindowShowMode windowMode() {
      if(p_radio_color_both->isChecked()) return COLOR;
@@ -120,6 +121,11 @@ protected:
    QSlider * p_adv_repeat_clear;
    QLabel * p_adv_repeat_update_label;
    QLabel * p_adv_repeat_clear_label;
+   
+   // control section connected components
+   QGroupBox * p_con_group_box;   
+   QSlider * p_con_perim;
+   QLabel * p_con_perim_label;
    
    
    // algorithm configuration

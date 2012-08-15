@@ -213,8 +213,6 @@ int AdvancedBWSubtractor::clearStaleEntries(codeBook_depth &c) {
 // 
 // ===========================================
 uchar AdvancedBWSubtractor::backgroundDifference(int * p, codeBook_depth &c, int minMod, int maxMod) {
-   int int_size_bound = pow(2.0, 32) - 1;
-   
    // see if this pixel matches an existing codeword
    int i = 0;
    for(; i < c.numEntries; i++) {
@@ -223,8 +221,8 @@ uchar AdvancedBWSubtractor::backgroundDifference(int * p, codeBook_depth &c, int
    }
    
    // return 255 if matches completely or zero if not
-   if(i >= c.numEntries) return int_size_bound;
-   return 1;
+   if(i >= c.numEntries) return 255;
+   return 0;
 }
 
 
