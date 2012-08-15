@@ -1,10 +1,10 @@
-#include "RGBSubstractor.h"
+#include "RGBSubtractor.h"
 #include <cv.h>
 
 // ===========================================
 // constructor
 // ===========================================
-RGBSubstractor::RGBSubstractor(QObject *parent) {
+RGBSubtractor::RGBSubtractor(QObject *parent) {
    m_highThresholdScale = 7.0;
    m_lowThresholdScale = 6.0;
 }
@@ -12,14 +12,14 @@ RGBSubstractor::RGBSubstractor(QObject *parent) {
 // ===========================================
 // destructor
 // ===========================================
-RGBSubstractor::~RGBSubstractor() {
+RGBSubtractor::~RGBSubtractor() {
    deallocateImages();
 }
 
 // ===========================================
 // initialize method, needs the first frame
 // ===========================================
-void RGBSubstractor::initialize(IplImage * i) {
+void RGBSubtractor::initialize(IplImage * i) {
    CvSize size = cvGetSize(i);
    
    p_iAvgF = cvCreateImage(size, IPL_DEPTH_32F, 3);
@@ -48,7 +48,7 @@ void RGBSubstractor::initialize(IplImage * i) {
 // ===========================================
 // 
 // ===========================================
-void RGBSubstractor::resetImages() {
+void RGBSubtractor::resetImages() {
    //cvSet(p_iAvgF, cvScalar(0,0,0));
    //cvSet(p_iDiffF, cvScalar(0,0,0));
    //cvSet(p_iPrevF, cvScalar(0,0,0));
@@ -83,7 +83,7 @@ void RGBSubstractor::resetImages() {
 // ===========================================
 // 
 // ===========================================
-void RGBSubstractor::accumulateBackground(IplImage * i) {
+void RGBSubtractor::accumulateBackground(IplImage * i) {
    static int first = 1;
    cvCvtScale(i, p_iScratch, 1, 0);
    if(!first) {
@@ -99,7 +99,7 @@ void RGBSubstractor::accumulateBackground(IplImage * i) {
 // ===========================================
 // 
 // ===========================================
-void RGBSubstractor::createBackgroundModels() {
+void RGBSubtractor::createBackgroundModels() {
    cvConvertScale(p_iAvgF, p_iAvgF, (double)(1.0/m_iCount));
    cvConvertScale(p_iDiffF, p_iDiffF, (double)(1.0/m_iCount));
    
@@ -111,7 +111,7 @@ void RGBSubstractor::createBackgroundModels() {
 // ===========================================
 // 
 // ===========================================
-void RGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
+void RGBSubtractor::backgroundDifference(IplImage * i, IplImage * iMask) {
    cvCvtScale(i, p_iScratch, 1, 0);
    cvSplit(p_iScratch, p_iGray1, p_iGray2, p_iGray3, 0);
    
@@ -142,7 +142,7 @@ void RGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
 // ===========================================
 // 
 // ===========================================
-void  RGBSubstractor::deallocateImages() {
+void  RGBSubtractor::deallocateImages() {
    cvReleaseImage(&p_iAvgF);
    cvReleaseImage(&p_iDiffF);
    cvReleaseImage(&p_iPrevF);
@@ -168,7 +168,7 @@ void  RGBSubstractor::deallocateImages() {
 // ===========================================
 // 
 // ===========================================   
-void RGBSubstractor::setHighThreshold() {
+void RGBSubtractor::setHighThreshold() {
    cvConvertScale(p_iDiffF, p_iScratch, m_highThresholdScale);
    cvAdd(p_iScratch, p_iAvgF, p_iHiF);
    cvSplit(p_iHiF, p_iHi1, p_iHi2, p_iHi3, 0);
@@ -177,7 +177,7 @@ void RGBSubstractor::setHighThreshold() {
 // ===========================================
 // 
 // ===========================================
-void RGBSubstractor::setLowThreshold() {
+void RGBSubtractor::setLowThreshold() {
    cvConvertScale(p_iDiffF, p_iScratch, m_lowThresholdScale);
    cvSub(p_iAvgF, p_iScratch, p_iLowF);
    cvSplit(p_iLowF, p_iLow1, p_iLow2, p_iLow3, 0);

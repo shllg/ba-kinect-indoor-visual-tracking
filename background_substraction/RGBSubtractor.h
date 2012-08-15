@@ -1,5 +1,5 @@
-#ifndef BWSUBSTRACTOR_H
-#define BWSUBSTRACTOR_H
+#ifndef RGBSUBTRACTOR_H
+#define RGBSUBTRACTOR_H
 
 #include <ntk/ntk.h>
 #include <ntk/utils/debug.h>
@@ -9,12 +9,12 @@
 using namespace ntk;
 using namespace cv;
 
-class BWSubstractor : public QObject {
+class RGBSubtractor : public QObject {
    Q_OBJECT
 
 public:
-   explicit BWSubstractor(QObject *parent = 0);
-   ~BWSubstractor();
+   explicit RGBSubtractor(QObject *parent = 0);
+   ~RGBSubtractor();
    
    void initialize(IplImage * i);
    void resetImages();
@@ -39,15 +39,15 @@ protected:
    
       
    // /////////////////////////////////////////
-   // BW data
+   // RGB data
       
    // 3 channel images
    IplImage *p_iAvgF, *p_iDiffF, *p_iPrevF, *p_iHiF, *p_iLowF;
    IplImage *p_iScratch, *p_iScratch2;   
    // 1 channel images
-   IplImage *p_iGray1;
-   IplImage *p_iLow1;
-   IplImage *p_iHi1;      
+   IplImage *p_iGray1, *p_iGray2, *p_iGray3;
+   IplImage *p_iLow1, *p_iLow2, *p_iLow3;
+   IplImage *p_iHi1, *p_iHi2, *p_iHi3;      
    // byte 1 channel image
    IplImage *p_iMaskT;   
    // numer of images learned for average later
@@ -55,4 +55,4 @@ protected:
       
 };
   
-#endif //BWSUBSTRACTOR_H
+#endif //RGBSUBTRACTOR_H

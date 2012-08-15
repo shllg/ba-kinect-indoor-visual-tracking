@@ -1,4 +1,4 @@
-#include "BackgroundSubstraction.h"
+#include "BackgroundSubtraction.h"
 
 #include <iostream>
 using namespace std;
@@ -13,15 +13,15 @@ using namespace std;
 // ===========================================
 // constructor
 // ===========================================
-BackgroundSubstraction::BackgroundSubstraction(QObject *parent) {
-   cout << "> BackgroundSubstraction started" << endl;
+BackgroundSubtraction::BackgroundSubtraction(QObject *parent) {
+   cout << "> BackgroundSubtraction started" << endl;
    initialize();
 }
 
 // ===========================================
 // Initializing method
 // ===========================================
-void BackgroundSubstraction::initialize() {  
+void BackgroundSubtraction::initialize() {  
    // create window
    p_mainWindow = new MainWindow();
    p_mainWindow->show();
@@ -38,7 +38,7 @@ void BackgroundSubstraction::initialize() {
 // ===========================================
 // destructor
 // ===========================================
-BackgroundSubstraction::~BackgroundSubstraction() {
+BackgroundSubtraction::~BackgroundSubtraction() {
    if(p_kinectThread) {
       p_kinectThread->setShouldExit();
       p_kinectThread->exit(0);
@@ -124,9 +124,9 @@ void KinectThread::receiveImages() {
    IplImage * iMaskRight = cvCreateImage(cvGetSize(&iplFrame_color), IPL_DEPTH_8U, 1);
    
    // create background models
-   m_rgbSubstractor.initialize(&iplFrame_color);
-   m_bwSubstractor.initialize(&iplFrame_depth);
-   m_advancedYUVSubstractor.initialize(&iplFrame_color);
+   m_rgbSubtractor.initialize(&iplFrame_color);
+   m_bwSubtractor.initialize(&iplFrame_depth);
+   m_advancedYUVSubtractor.initialize(&iplFrame_color);
    m_advancedBWSubtractor.initialize(&iplFrame_depth);
    
    
@@ -151,15 +151,15 @@ void KinectThread::receiveImages() {
          p_mainWindow->setCreateBackground(false);
          
          // reset models
-         m_rgbSubstractor.resetImages();
-         m_bwSubstractor.resetImages();
+         m_rgbSubtractor.resetImages();
+         m_bwSubtractor.resetImages();
          // TODO: reset advanced rgb 
          // TODO: reset advanced bw 
       }
       if(start_frame_counter < max_start_frames) {
-         m_rgbSubstractor.accumulateBackground(&iplFrame_color);
-         m_bwSubstractor.accumulateBackground(&iplFrame_depth);
-         m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);  
+         m_rgbSubtractor.accumulateBackground(&iplFrame_color);
+         m_bwSubtractor.accumulateBackground(&iplFrame_depth);
+         m_advancedYUVSubtractor.accumulateBackground(&iplFrame_color);  
          m_advancedBWSubtractor.accumulateBackground(&iplFrame_depth);
        
          //increment
@@ -168,21 +168,21 @@ void KinectThread::receiveImages() {
          createModel = 1;
       } else if(createModel) {
          createModel = 0;
-         m_rgbSubstractor.createBackgroundModels();
-         m_bwSubstractor.createBackgroundModels();
-         m_advancedYUVSubstractor.clearStaleEntries();
+         m_rgbSubtractor.createBackgroundModels();
+         m_bwSubtractor.createBackgroundModels();
+         m_advancedYUVSubtractor.clearStaleEntries();
          m_advancedBWSubtractor.clearStaleEntries();
       }
       
       
       // set advanced adjustments
       if(p_mainWindow) {
-         m_advancedYUVSubstractor.setMaxMod(0, p_mainWindow->advMaxMod1());
-         m_advancedYUVSubstractor.setMaxMod(1, p_mainWindow->advMaxMod2());
-         m_advancedYUVSubstractor.setMaxMod(2, p_mainWindow->advMaxMod3());  
-         m_advancedYUVSubstractor.setMinMod(0, p_mainWindow->advMinMod1());
-         m_advancedYUVSubstractor.setMinMod(1, p_mainWindow->advMinMod2());
-         m_advancedYUVSubstractor.setMinMod(2, p_mainWindow->advMinMod3());   
+         m_advancedYUVSubtractor.setMaxMod(0, p_mainWindow->advMaxMod1());
+         m_advancedYUVSubtractor.setMaxMod(1, p_mainWindow->advMaxMod2());
+         m_advancedYUVSubtractor.setMaxMod(2, p_mainWindow->advMaxMod3());  
+         m_advancedYUVSubtractor.setMinMod(0, p_mainWindow->advMinMod1());
+         m_advancedYUVSubtractor.setMinMod(1, p_mainWindow->advMinMod2());
+         m_advancedYUVSubtractor.setMinMod(2, p_mainWindow->advMinMod3());   
          
          m_advancedBWSubtractor.setMaxMod(p_mainWindow->advDepthMaxMod());
          m_advancedBWSubtractor.setMinMod(p_mainWindow->advDepthMinMod());
@@ -196,10 +196,10 @@ void KinectThread::receiveImages() {
       // YUV color - reaccumulate & clear
       if((mode == COLOR || mode == JUST_ADVANCED) && 
          u_acc_frames_at > 0 && frameCount % u_acc_frames_at == 0)
-         m_advancedYUVSubstractor.accumulateBackground(&iplFrame_color);
+         m_advancedYUVSubtractor.accumulateBackground(&iplFrame_color);
       if((mode == COLOR || mode == JUST_ADVANCED) &&
          c_s_e_at > 0 && frameCount % c_s_e_at == 0)
-         m_advancedYUVSubstractor.clearStaleEntries();
+         m_advancedYUVSubtractor.clearStaleEntries();
       // YUV bw - reaccumulate & clear
       // TODO: reaccumulate and clear bw
       if((mode == BLACK_WHITE || mode == JUST_ADVANCED) && 
@@ -219,24 +219,24 @@ void KinectThread::receiveImages() {
       // background difference
       switch(mode) {
          case COLOR:
-            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
-            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight);         
+            m_rgbSubtractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubtractor.backgroundDifference(&iplFrame_color, iMaskRight);         
             break;
          case BLACK_WHITE:
-            m_bwSubstractor.backgroundDifference(&iplFrame_depth, iMaskLeft);
+            m_bwSubtractor.backgroundDifference(&iplFrame_depth, iMaskLeft);
             m_advancedBWSubtractor.backgroundDifference(&iplFrame_depth, iMaskRight); 
             break;
          case JUST_SIMPLE:
-            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
-            m_bwSubstractor.backgroundDifference(&iplFrame_depth, iMaskRight);
+            m_rgbSubtractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_bwSubtractor.backgroundDifference(&iplFrame_depth, iMaskRight);
             break;
          case JUST_ADVANCED:
-            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubtractor.backgroundDifference(&iplFrame_color, iMaskLeft);
             m_advancedBWSubtractor.backgroundDifference(&iplFrame_depth, iMaskRight);
             break;
          default:
-            m_rgbSubstractor.backgroundDifference(&iplFrame_color, iMaskLeft);
-            m_advancedYUVSubstractor.backgroundDifference(&iplFrame_color, iMaskRight);
+            m_rgbSubtractor.backgroundDifference(&iplFrame_color, iMaskLeft);
+            m_advancedYUVSubtractor.backgroundDifference(&iplFrame_color, iMaskRight);
             break;
       }      
       

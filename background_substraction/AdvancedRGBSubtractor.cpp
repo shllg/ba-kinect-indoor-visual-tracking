@@ -1,4 +1,4 @@
-#include "AdvancedRGBSubstractor.h"
+#include "AdvancedRGBSubtractor.h"
 #include <cv.h>
 
 #include <iostream>
@@ -7,14 +7,14 @@ using namespace std;
 // ===========================================
 // constructor
 // ===========================================
-AdvancedRGBSubstractor::AdvancedRGBSubstractor(QObject *parent) {
+AdvancedRGBSubtractor::AdvancedRGBSubtractor(QObject *parent) {
    
 }
 
 // ===========================================
 // destructor
 // ===========================================
-AdvancedRGBSubstractor::~AdvancedRGBSubstractor() {
+AdvancedRGBSubtractor::~AdvancedRGBSubtractor() {
    if(p_yuvImage) cvReleaseImage(&p_yuvImage);
    delete [] p_cb;   
 }
@@ -22,7 +22,7 @@ AdvancedRGBSubstractor::~AdvancedRGBSubstractor() {
 // ===========================================
 // initialize method, needs the first frame
 // ===========================================
-void AdvancedRGBSubstractor::initialize(IplImage * i) {
+void AdvancedRGBSubtractor::initialize(IplImage * i) {
    p_yuvImage = cvCloneImage(i);
 	//p_iMask = cvCreateImage( cvGetSize(i), IPL_DEPTH_8U, 1 );
 	//cvSet(p_iMask,cvScalar(255));
@@ -56,7 +56,7 @@ void AdvancedRGBSubstractor::initialize(IplImage * i) {
 // ===========================================
 // 
 // ===========================================   
-void AdvancedRGBSubstractor::accumulateBackground(IplImage * i) {
+void AdvancedRGBSubtractor::accumulateBackground(IplImage * i) {
    // convert to YUV image
    cvCvtColor(i, p_yuvImage, CV_BGR2YCrCb);
    p_Color = (uchar *)((p_yuvImage)->imageData);
@@ -69,14 +69,14 @@ void AdvancedRGBSubstractor::accumulateBackground(IplImage * i) {
 // ===========================================
 // 
 // ===========================================
-int AdvancedRGBSubstractor::clearStaleEntries() {
+int AdvancedRGBSubtractor::clearStaleEntries() {
    return clearStaleEntries(*p_cb);
 }
 
 // ===========================================
 // 
 // ===========================================
-void AdvancedRGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
+void AdvancedRGBSubtractor::backgroundDifference(IplImage * i, IplImage * iMask) {
    cvCvtColor(i, p_yuvImage, CV_BGR2YCrCb);
    cvSet(iMask, cvScalar(1));
    uchar maskPixelCodeBook;
@@ -96,7 +96,7 @@ void AdvancedRGBSubstractor::backgroundDifference(IplImage * i, IplImage * iMask
 // ===========================================
 // 
 // ===========================================
-int AdvancedRGBSubstractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbBounds, int numChannels) {
+int AdvancedRGBSubtractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbBounds, int numChannels) {
    // record increment event
    if(c.numEntries == 0) c.t = 0;
    c.t += 1;
@@ -196,7 +196,7 @@ int AdvancedRGBSubstractor::updateCodebook(uchar * p, codeBook &c, unsigned * cb
 // ===========================================
 // 
 // ===========================================
-int AdvancedRGBSubstractor::clearStaleEntries(codeBook &c) {
+int AdvancedRGBSubtractor::clearStaleEntries(codeBook &c) {
    int staleThresh = c.t >> 1;            // rule of thumb, half of the total running time (counts)
    int *keep = new int[c.numEntries];     // tracks which entries will be kept
    int keepCount = 0;
@@ -240,7 +240,7 @@ int AdvancedRGBSubstractor::clearStaleEntries(codeBook &c) {
 // ===========================================
 // 
 // ===========================================
-uchar AdvancedRGBSubstractor::backgroundDifference(uchar * p, codeBook &c, int numChannels, int * minMod, int * maxMod) {
+uchar AdvancedRGBSubtractor::backgroundDifference(uchar * p, codeBook &c, int numChannels, int * minMod, int * maxMod) {
    int matchChannels;
    
    // see if this pixel matches an existing codeword

@@ -10,7 +10,7 @@
 using namespace ntk;
 using namespace cv;
 
-#include "AdvancedRGBSubstractor.h"
+#include "AdvancedRGBSubtractor.h"
 typedef struct ce_depth {
    int learnHigh;    // high side threshold for learning
    int learnLow;     // low side threshold for learning

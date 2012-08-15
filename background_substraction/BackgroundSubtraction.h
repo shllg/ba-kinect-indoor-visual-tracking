@@ -4,8 +4,8 @@
  * author:      Sascha Hillig
  */
  
-#ifndef BACKGROUNDSUBSTRACTION_H
-#define BACKGROUNDSUBSTRACTION_H
+#ifndef BACKGROUNDSUBTRACTION_H
+#define BACKGROUNDSUBTRACTION_H
 
 #include <ntk/ntk.h>
 #include <ntk/camera/freenect_grabber.h>
@@ -16,9 +16,9 @@
 #include <QThread>
 
 #include "MainWindow.h"
-#include "RGBSubstractor.h"
-#include "BWSubstractor.h"
-#include "AdvancedRGBSubstractor.h"
+#include "RGBSubtractor.h"
+#include "BWSubtractor.h"
+#include "AdvancedRGBSubtractor.h"
 #include "AdvancedBWSubtractor.h"
 
 using namespace ntk;
@@ -55,9 +55,9 @@ protected:
    RGBDImage m_currentFrame;
    RGBDImage m_firstFrame;
    
-   RGBSubstractor m_rgbSubstractor;
-   BWSubstractor m_bwSubstractor;
-   AdvancedRGBSubstractor m_advancedYUVSubstractor;
+   RGBSubtractor m_rgbSubtractor;
+   BWSubtractor m_bwSubtractor;
+   AdvancedRGBSubtractor m_advancedYUVSubtractor;
    AdvancedBWSubtractor m_advancedBWSubtractor;
    
    CvMemStorage * p_mem_storage_right;
@@ -69,12 +69,12 @@ protected:
 
 
 
-class BackgroundSubstraction : public QObject {
+class BackgroundSubtraction : public QObject {
    Q_OBJECT
 
 public:
-   explicit BackgroundSubstraction(QObject *parent = 0);
-   ~BackgroundSubstraction();
+   explicit BackgroundSubtraction(QObject *parent = 0);
+   ~BackgroundSubtraction();
    
    MainWindow * mainWindow() { return p_mainWindow; }
 
@@ -89,4 +89,4 @@ protected:
 };
 
 
-#endif //BACKGROUNDSUBSTRACTION_H
+#endif //BACKGROUNDSUBTRACTION_H

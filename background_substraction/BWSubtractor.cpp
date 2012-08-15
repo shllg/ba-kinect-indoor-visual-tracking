@@ -1,10 +1,10 @@
-#include "BWSubstractor.h"
+#include "BWSubtractor.h"
 #include <cv.h>
 
 // ===========================================
 // constructor
 // ===========================================
-BWSubstractor::BWSubstractor(QObject *parent) {
+BWSubtractor::BWSubtractor(QObject *parent) {
    m_highThresholdScale = 15.0;
    m_lowThresholdScale = 10.0;
 }
@@ -12,14 +12,14 @@ BWSubstractor::BWSubstractor(QObject *parent) {
 // ===========================================
 // destructor
 // ===========================================
-BWSubstractor::~BWSubstractor() {
+BWSubtractor::~BWSubtractor() {
    deallocateImages();
 }
 
 // ===========================================
 // initialize method, needs the first frame
 // ===========================================
-void BWSubstractor::initialize(IplImage * i) {
+void BWSubtractor::initialize(IplImage * i) {
    CvSize size = cvGetSize(i);
    
    p_iAvgF = cvCreateImage(size, IPL_DEPTH_32F, 1);
@@ -42,7 +42,7 @@ void BWSubstractor::initialize(IplImage * i) {
 // ===========================================
 // 
 // ===========================================
-void BWSubstractor::resetImages() {
+void BWSubtractor::resetImages() {
    m_iCount = 0.00001; // using float instead of integer prevents a possible
                        // devision by zero
    
@@ -58,7 +58,7 @@ void BWSubstractor::resetImages() {
 // ===========================================
 // 
 // ===========================================
-void BWSubstractor::accumulateBackground(IplImage * i) {
+void BWSubtractor::accumulateBackground(IplImage * i) {
    static int first = 1;
    cvCvtScale(i, p_iScratch, 1, 0);
    if(!first) {
@@ -74,7 +74,7 @@ void BWSubstractor::accumulateBackground(IplImage * i) {
 // ===========================================
 // 
 // ===========================================
-void BWSubstractor::createBackgroundModels() {
+void BWSubtractor::createBackgroundModels() {
    cvConvertScale(p_iAvgF, p_iAvgF, (double)(1.0/m_iCount));
    cvConvertScale(p_iDiffF, p_iDiffF, (double)(1.0/m_iCount));
    
@@ -86,7 +86,7 @@ void BWSubstractor::createBackgroundModels() {
 // ===========================================
 // 
 // ===========================================
-void BWSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
+void BWSubtractor::backgroundDifference(IplImage * i, IplImage * iMask) {
    cvCvtScale(i, p_iScratch, 1, 0);
    cvCopy(p_iScratch, p_iGray1);
    
@@ -109,7 +109,7 @@ void BWSubstractor::backgroundDifference(IplImage * i, IplImage * iMask) {
 // ===========================================
 // 
 // ===========================================
-void  BWSubstractor::deallocateImages() {
+void  BWSubtractor::deallocateImages() {
    cvReleaseImage(&p_iAvgF);
    cvReleaseImage(&p_iDiffF);
    cvReleaseImage(&p_iPrevF);
@@ -129,7 +129,7 @@ void  BWSubstractor::deallocateImages() {
 // ===========================================
 // 
 // ===========================================   
-void BWSubstractor::setHighThreshold() {
+void BWSubtractor::setHighThreshold() {
    cvConvertScale(p_iDiffF, p_iScratch, m_highThresholdScale);
    cvAdd(p_iScratch, p_iAvgF, p_iHiF);
    cvCopy(p_iHiF, p_iHi1);
@@ -138,7 +138,7 @@ void BWSubstractor::setHighThreshold() {
 // ===========================================
 // 
 // ===========================================
-void BWSubstractor::setLowThreshold() {
+void BWSubtractor::setLowThreshold() {
    cvConvertScale(p_iDiffF, p_iScratch, m_lowThresholdScale);
    cvSub(p_iAvgF, p_iScratch, p_iLowF);
    cvCopy(p_iLowF, p_iLow1);

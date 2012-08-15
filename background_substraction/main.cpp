@@ -1,11 +1,11 @@
 #include <QApplication>
 
-#include "BackgroundSubstraction.h"
+#include "BackgroundSubtraction.h"
 
 int main(int argc, char* args[]) {
   
   QApplication app(argc, args);  
-  BackgroundSubstraction differencer;      
+  BackgroundSubtraction differencer;      
   return app.exec();
   
 }

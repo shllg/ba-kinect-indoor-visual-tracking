@@ -28,12 +28,12 @@ typedef struct code_book {
 } codeBook;
 
 
-class AdvancedRGBSubstractor : public QObject {
+class AdvancedRGBSubtractor : public QObject {
    Q_OBJECT
 
 public:
-   explicit AdvancedRGBSubstractor(QObject *parent = 0);
-   ~AdvancedRGBSubstractor();
+   explicit AdvancedRGBSubtractor(QObject *parent = 0);
+   ~AdvancedRGBSubtractor();
    
    void initialize(IplImage * i);
    void accumulateBackground(IplImage * i);

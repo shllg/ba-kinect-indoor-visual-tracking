@@ -10,7 +10,7 @@
 MainWindow::MainWindow(QObject *parent) {
    m_createBackground = false;
    
-   setWindowTitle(tr("background substraction"));
+   setWindowTitle(tr("background subtraction"));
    resize(1300, 750);
    
    // set layout
@@ -423,30 +423,3 @@ QImage MainWindow::matFloat2QImage(const cv::Mat_<double> &src) {
    }
    return dest;
 }
-
-
-
-
-/*
-if (!guiMainThread)
-        guiMainThread = new GuiReceiver;
-
-    if (multiThreads)
-        QMetaObject::invokeMethod(guiMainThread,
-        "createWindow",
-        Qt::BlockingQueuedConnection,
-        Q_ARG(QString, QString(name)),
-        Q_ARG(int, flags));
-    else
-        guiMainThread->createWindow(QString(name), flags);
-
-    return 1; //Dummy value
-    * 
-    * 
-    * 
-    * 
-    * 
-* 
-* 
-* 
-*/
