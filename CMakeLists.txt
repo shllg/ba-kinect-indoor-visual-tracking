@@ -48,4 +48,6 @@ INCLUDE_DIRECTORIES( ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} )
 
 # add background substraction
 ADD_SUBDIRECTORY(background_substraction)
+# add tracking
+ADD_SUBDIRECTORY(tracking)
 

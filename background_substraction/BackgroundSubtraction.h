@@ -49,7 +49,7 @@ protected:
    
    bool m_shouldExit;
    
-   MainWindow * p_mainWindow;
+   MainWindow * p_mainWindow; 
 
    FreenectGrabber * p_freenectGrabber;
    RGBDImage m_currentFrame;
