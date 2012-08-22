@@ -46,6 +46,7 @@ protected:
    
    
    bool m_shouldExit;
+   int m_tilt_angle;
    
    MainWindow * p_mainWindow; 
 

@@ -2,7 +2,7 @@
 
 #include <QString>
 #include <QFont>
-
+#include <QIntValidator>
 
 // ===========================================
 // constructor
@@ -93,6 +93,15 @@ void MainWindow::initializeControls() {
    p_btnCreateBackground = new QPushButton("recreate background", p_controlsWidget);
    misc_control_layout->addWidget(p_btnCreateBackground, 0);
    connect(p_btnCreateBackground, SIGNAL(clicked()), this, SLOT(slotCreateBackground()));   
+   
+   p_tilt_angle = new QSlider(Qt::Horizontal);
+   p_tilt_angle->setMaximum(25);
+   p_tilt_angle->setMinimum(-25);
+   p_tilt_angle->setSingleStep(1);
+   p_tilt_angle->setPageStep(5);
+   p_tilt_angle->setValue(0);
+   p_tilt_angle->setTickPosition(QSlider::TicksBothSides);
+   misc_control_layout->addWidget(p_tilt_angle, 0);
    
    // create advanced controls
    QGridLayout * adv_controls_layout = new QGridLayout;
@@ -270,20 +279,20 @@ void MainWindow::initializeControls() {
    
    init_value = 1000;
    QLabel * p_adv_repeat_update_text = new QLabel("update");
+   QIntValidator * v_update = new QIntValidator(0, 4000);
    p_adv_repeat_update_label = new QLabel();   
    p_adv_repeat_update_label->setNum(init_value);
-   p_adv_repeat_update = new QSlider(Qt::Horizontal);
-   p_adv_repeat_update->setMaximum(4000);
-   p_adv_repeat_update->setMinimum(0);
-   p_adv_repeat_update->setSingleStep(10);
-   p_adv_repeat_update->setPageStep(100);
-   p_adv_repeat_update->setValue(init_value);
-   p_adv_repeat_update->setTickPosition(QSlider::NoTicks);
+   p_adv_repeat_update = new QLineEdit();
+   p_adv_repeat_update->setAlignment(Qt::AlignHCenter);
+   p_adv_repeat_update->setValidator(v_update);
+   p_adv_repeat_update->setText(QString("%1").arg(init_value));
    adv_controls_layout->addWidget(p_adv_repeat_update_text,pos,0);
    adv_controls_layout->addWidget(p_adv_repeat_update_label,pos,1);
    adv_controls_layout->addWidget(p_adv_repeat_update,pos,2);
-   connect(p_adv_repeat_update, SIGNAL(valueChanged(int)), p_adv_repeat_update_label, SLOT(setNum(int)));
+   connect(p_adv_repeat_update, SIGNAL(textEdited(QString)), p_adv_repeat_update_label, SLOT(setText(QString)));
    pos++;
+   
+   
    
    init_value = 1000;
    QLabel * p_adv_repeat_clear_text = new QLabel("clear");
@@ -332,6 +341,12 @@ void MainWindow::initializeControls() {
    connect(p_con_perim, SIGNAL(valueChanged(int)), p_con_perim_label, SLOT(setNum(int)));
    pos++;
    
+   
+   // set fps
+   p_label_fps = new QLabel();
+   p_label_fps->setNum(0);
+   p_label_fps->setAlignment(Qt::AlignHCenter);
+   p_controlsWidgetLayout->addWidget(p_label_fps, 0);
 }
 
 // ===========================================

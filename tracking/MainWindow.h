@@ -11,6 +11,7 @@
 #include <QPushButton>
 #include <QGroupBox>
 #include <QSlider>
+#include <QLineEdit>
 #include <QRadioButton>
 #include <cv.h>  
    
@@ -34,6 +35,7 @@ public:
    
    void setCreateBackground(bool val) { m_createBackground = val; };
    bool createBackground() { return m_createBackground; }
+   int tiltAngle() { return p_tilt_angle->value(); };
    
    int advMaxMod1() { return p_adv_max_mod_1->value(); }
    int advMaxMod2() { return p_adv_max_mod_2->value(); }
@@ -43,9 +45,11 @@ public:
    int advMinMod3() { return p_adv_min_mod_3->value(); }
    int advDepthMaxMod() { return p_adv_depth_max_mod->value(); }
    int advDepthMinMod() { return p_adv_depth_min_mod->value(); }
-   int advRepeatUpdate() { return p_adv_repeat_update->value(); };
+   int advRepeatUpdate() { return (int) p_adv_repeat_update->text().toInt(); };
    int advRepeatClear() { return p_adv_repeat_clear->value(); };
    int connectedCompPerimScale() { return p_con_perim->value(); };
+   
+   void setFPS(int fps) { p_label_fps->setNum(fps); }
    
 private slots:
    void slotCreateBackground();
@@ -75,6 +79,7 @@ protected:
    
    QLabel * p_labelStatusCreateBackground;
    QPushButton * p_btnCreateBackground;
+   QSlider * p_tilt_angle;
    
    // control section - advanced algorithm
    QGroupBox * p_adv_group_box;
@@ -96,7 +101,7 @@ protected:
    QLabel * p_adv_depth_max_mod_label;
    QLabel * p_adv_depth_min_mod_label;
 
-   QSlider * p_adv_repeat_update;
+   QLineEdit * p_adv_repeat_update;
    QSlider * p_adv_repeat_clear;
    QLabel * p_adv_repeat_update_label;
    QLabel * p_adv_repeat_clear_label;
@@ -105,6 +110,10 @@ protected:
    QGroupBox * p_con_group_box;   
    QSlider * p_con_perim;
    QLabel * p_con_perim_label;
+   
+   
+   // FPS
+   QLabel * p_label_fps;
    
    
    // algorithm configuration

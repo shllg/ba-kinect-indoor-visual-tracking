@@ -46,6 +46,8 @@ INCLUDE_DIRECTORIES( ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} )
 # #################################
 # include sub projects
 
+# add tracking
+ADD_SUBDIRECTORY(algorithm_tester)
 # add background substraction
 ADD_SUBDIRECTORY(background_substraction)
 # add tracking

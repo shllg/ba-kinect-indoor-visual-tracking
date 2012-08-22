@@ -91,6 +91,8 @@ void TrackingThread::initialize() {
    p_contours_color = NULL;
    p_contours_depth = NULL;
    
+   m_tilt_angle = 0;
+   
    receiveImages();
 }
 
@@ -107,6 +109,7 @@ void TrackingThread::receiveImages() {
    int createModel = 0;
    float perimScale = 4.0;
    
+   
    // initialize rgb processor
    FreenectRGBDProcessor processor;
    processor.setFilterFlag(RGBDProcessorFlags::ComputeKinectDepthBaseline, true);
@@ -114,9 +117,14 @@ void TrackingThread::receiveImages() {
    // config and first frame
    p_freenectGrabber->waitForNextFrame();
    p_freenectGrabber->copyImageTo(m_currentFrame);
+   p_freenectGrabber->setTiltAngle(-25);
    processor.processImage(m_currentFrame);
    m_image_color = (IplImage) m_currentFrame.rgbRef();
    m_image_depth = (IplImage) m_currentFrame.depthRef();
+   
+   //VideoTracking
+   //cv::Mat3b tmpLeft(&m_image_color);
+   //VideoWriter * vidWriter = new VideoWriter("capture.avi", CV_FOURCC('D','I','V','X'), 15, tmpLeft.size(), true); 
    
    // set mask images
    IplImage * iMaskColor = cvCreateImage(cvGetSize(&m_image_color), IPL_DEPTH_8U, 1);
@@ -129,6 +137,12 @@ void TrackingThread::receiveImages() {
    
    // application loop
    while(!m_shouldExit) {
+      // set tilt angle
+      if(m_tilt_angle != p_mainWindow->tiltAngle()) {
+         m_tilt_angle = p_mainWindow->tiltAngle();
+         p_freenectGrabber->setTiltAngle(m_tilt_angle);
+      } 
+      
       // get next frame
       p_freenectGrabber->waitForNextFrame();
       p_freenectGrabber->copyImageTo(m_currentFrame);
@@ -174,6 +188,9 @@ void TrackingThread::receiveImages() {
          u_acc_frames_at = p_mainWindow->advRepeatUpdate();    
          c_s_e_at = p_mainWindow->advRepeatClear(); 
          perimScale = (float)(p_mainWindow->connectedCompPerimScale()/10.0);
+         
+         // set fps
+         p_mainWindow->setFPS((int) p_freenectGrabber->frameRate());
       }
       
 
@@ -210,15 +227,19 @@ void TrackingThread::receiveImages() {
       
       // draw rects
 	   CvScalar green = CV_RGB(0,250,0); 
-      //cvFontQt("Times", -1, green);
       int n;
       for(n = 0; n < num_left; n++) {
          CvPoint p = cvPoint(rects_left[n].x, rects_left[n].y);
          
-         //addText(&m_image_color, "Hallo", p, font);
+         //cout << centers_left[n].x << "/" << centers_left[n].y << endl;
          cvRectangle(&m_image_color, p, cvPoint(rects_left[n].x+rects_left[n].width, rects_left[n].y+rects_left[n].height), green);
       }
-      
+      for(n = 0; n < num_left; n++) {
+         CvPoint p = cvPoint(rects_right[n].x, rects_right[n].y);
+         
+         //cout << centers_left[n].x << "/" << centers_left[n].y << endl;
+         cvRectangle(&m_image_depth, p, cvPoint(rects_right[n].x+rects_right[n].width, rects_right[n].y+rects_right[n].height), cvScalar(1));
+      }
       
       // view
       cv::Mat3b topLeft(&m_image_color);
