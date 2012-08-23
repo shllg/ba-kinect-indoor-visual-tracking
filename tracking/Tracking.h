@@ -55,7 +55,7 @@ protected:
    
    MainWindow * p_mainWindow; 
 
-   AdvancedYUVSubtractor * p_freenectGrabber;
+   FreenectGrabber * p_freenectGrabber;
    RGBDImage m_currentFrame;
    
    AdvancedYUVSubtractor m_advancedYUVSubtractor;

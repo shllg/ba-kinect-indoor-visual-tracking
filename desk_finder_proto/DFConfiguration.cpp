@@ -52,6 +52,8 @@ void DFConfiguration::loadDefaultConfiguration() {
    p_configMap->insert("yuv_min_mods_2", "1");
    p_configMap->insert("bw_max_mod", "3");
    p_configMap->insert("bw_min_mod", "1");
+   p_configMap->insert("perimeter_scale_color", "4.0");
+   p_configMap->insert("perimeter_scale_depth", "4.0");
 }
 
 // ===========================================

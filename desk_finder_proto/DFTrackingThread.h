@@ -24,6 +24,10 @@
 using namespace ntk;
 using namespace cv;
 
+// define black and white three channel color
+#define CV_CVX_WHITE	CV_RGB(0xff,0xff,0xff)
+#define CV_CVX_BLACK	CV_RGB(0x00,0x00,0x00)
+
 
 class DFTrackingThread : public QThread {
    Q_OBJECT
@@ -32,20 +36,30 @@ public:
    explicit DFTrackingThread(QObject *parent, DFConfiguration * config);
    ~DFTrackingThread();
    void run();
+   
+public slots:
+   void slotRecreateBackground();
+   void slotChangeCameraTiltAngle(int angle);
 
 signals:
    void updatedImageDataColor(cv::Mat * image);
    void updatedImageDataColorMask(cv::Mat * image);
    void updatedImageDataDepth(cv::Mat * image);
    void updatedImageDataDepthMask(cv::Mat * image);
+   void updateAccumulationState(float percentage);
 
 protected:
    void initialize();
    void receiveImages();
    void loadCalibrationData();
    
+   void connectedComponentsColor(IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);
+   void connectedComponentsDepth(IplImage *mask, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL);
+   void connectedComponents(CvMemStorage * mem_storage, CvSeq * contours, IplImage *mask, IplImage * img, int poly1_hull0=1, float perimScale=4.0, int *num=NULL, CvRect *bbs=NULL, CvPoint *centers=NULL); 
+   
    bool m_shouldExit;
    int m_tilt_angle;
+   bool m_shouldRecreate;
    
    QObject * p_parent;
    DFConfiguration * p_configuration;
@@ -59,6 +73,12 @@ protected:
    
    IplImage m_image_color;
    IplImage m_image_depth;
+   
+   // Contours segmentation
+   CvMemStorage * p_mem_storage_color;
+   CvMemStorage * p_mem_storage_depth;
+   CvSeq * p_contours_color;
+   CvSeq * p_contours_depth;
 
 };
 

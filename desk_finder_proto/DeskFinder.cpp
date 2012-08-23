@@ -47,6 +47,10 @@ void DeskFinder::initialize() {
    if(m_runGUI) {
       p_window = new DFApplicationWindow(this);
       p_window->show();
+
+      if(p_configuration->contains("camera_tilt_angle")) {
+         p_window->setTiltAngle(p_configuration->value("camera_tilt_angle").toInt());
+      }
    }
    
    // create tracking thread
@@ -55,6 +59,7 @@ void DeskFinder::initialize() {
    
    // connect GUI with imaging thread
    if(m_runGUI) {
+      // images
       qRegisterMetaType<cv::Mat*>("cv::Mat*");
       connect(p_trackingThread, SIGNAL(updatedImageDataColor(cv::Mat*)), 
               p_window, SLOT(slotNewImageColor(cv::Mat*)));
@@ -64,5 +69,19 @@ void DeskFinder::initialize() {
               p_window, SLOT(slotNewImageDepth(cv::Mat*)));
       connect(p_trackingThread, SIGNAL(updatedImageDataDepthMask(cv::Mat*)), 
               p_window, SLOT(slotNewImageDepthMask(cv::Mat*)));
+      
+      // background loading state
+      connect(p_trackingThread, SIGNAL(updateAccumulationState(float)), 
+              p_window, SLOT(slotNewCreateBackgroundPercentage(float)));
+      
+      // background reset and update
+      connect(p_window, SIGNAL(fireNewBackgroundCreation()), 
+              p_trackingThread, SLOT(slotRecreateBackground()));
+      
+      // tilt angle
+      connect(p_window, SIGNAL(fireNewTiltAngle(int)), 
+              p_trackingThread, SLOT(slotChangeCameraTiltAngle(int)));
    }
 }
+
+

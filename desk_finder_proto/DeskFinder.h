@@ -13,7 +13,7 @@
  * email: email@wonderweblabs.io 
  * 
  * Part of the bachelor thesis:
- * "Plattformevaluation der Microsoft Kinect zur Personenerfassung in geschlossenen Ra ̈umen fu ̈r die Ermittlung von freien Arbeitspla ̈tzen, inklusive einer Prototyp-Server-Applikation, im Zusammenhang mit dem iLibrary-Projekt
+ * "Plattformevaluation der Microsoft Kinect zur Personenerfassung in geschlossenen Räumen für die Ermittlung von freien Arbeitsplätzen, inklusive einer Prototyp-Server-Applikation, im Zusammenhang mit dem iLibrary-Projekt
 der TH Wildau [FH]."
  * 
  */
@@ -40,13 +40,14 @@ class DeskFinder : public QObject {
    Q_OBJECT
       
 public:
-   static void runApplication();
+   static void runApplication();    // application starter
    
-   explicit DeskFinder();
-   ~DeskFinder(); 
-   void initialize();
+   explicit DeskFinder();           // constructor
+   ~DeskFinder();                   // destructor
    
 protected:
+   void initialize();             
+     
    DFConfiguration * p_configuration;
    DFApplicationWindow * p_window;
    DFTrackingThread * p_trackingThread;

@@ -1,6 +1,23 @@
 #
-# TODO: description
+# This is the main CMake configuration file.
 #
+# This project is part of the bachelor thesis by Sascha Hillig.
+#
+# Title: 
+# "Plattformevaluation der Microsoft Kinect zur Personenerfassung in geschlossenen Räumen für die Ermittlung von freien Arbeitsplätzen, inklusive einer Prototyp-Server-Applikation, im Zusammenhang mit dem iLibrary-Projekt der TH Wildau [FH]."
+#
+# The project is parted in multiple applications. All applications 
+# are steps to the final application desk_finder_proto. If you want
+# to check out single parts of this work you may want to have a look
+# on those applications. Otherwise if you are just interested in the
+# result have look on the prototype application.
+#
+# Attention: all included programs are in test or alpha state. There
+# are no application ment for beta state or production mode.
+#
+# Author: Sascha Hillig
+# Email: email@wonderweblabs.io
+# 
 cmake_minimum_required(VERSION 2.6)
 
 PROJECT(ba_sascha_hillig)
@@ -46,12 +63,15 @@ INCLUDE_DIRECTORIES( ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} )
 # #################################
 # include sub projects
 
-# add tracking
+# Tracking:
+# This program runs only a single algorithm a the time.
 ADD_SUBDIRECTORY(algorithm_tester)
-# add background substraction
+# BackgroundSubtraction:
+# Implements the four algorithms > development application for the algorithms
 ADD_SUBDIRECTORY(background_substraction)
-# add tracking
+# Tracking:
+# Implement basic contours and tracking > development application for basic tracking
 ADD_SUBDIRECTORY(tracking)
-# add tracking
+# Prototyp application:
 ADD_SUBDIRECTORY(desk_finder_proto)
 

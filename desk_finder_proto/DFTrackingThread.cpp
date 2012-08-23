@@ -38,6 +38,13 @@ void DFTrackingThread::initialize() {
    // configuration
    m_shouldExit = false;   
    m_tilt_angle = 0;
+   m_shouldRecreate = false;
+   
+   // clear memory storage
+   p_mem_storage_color = NULL;
+   p_mem_storage_depth = NULL;
+   p_contours_color = NULL;
+   p_contours_depth = NULL;
    
    // load freenect grabber
    p_freenectGrabber = new FreenectGrabber();
@@ -59,7 +66,6 @@ void DFTrackingThread::receiveImages() {
    int max_start_frame_counter = 100;
    int accumlate_frame_at = 500;
    int clear_stale_entries_at = 1000;
-   int camera_tilt_angle = 0;
    float algorithm_hit_time = 1.0f;
    bool accumulate_now = false;
    bool clear_stale_entries_now = false;
@@ -68,6 +74,9 @@ void DFTrackingThread::receiveImages() {
    int bw_max_mod = 3;
    int bw_min_mod = 1;
    bool modulationChanged = true;
+   float perimeter_scale_color = 4.0;
+   float perimeter_scale_depth = 4.0;
+	CvScalar green = CV_RGB(0,250,0); 
 
    QTime time;
    
@@ -82,7 +91,7 @@ void DFTrackingThread::receiveImages() {
       clear_stale_entries_at = p_configuration->value("clear_stale_entries_at").toInt();
    }
    if(p_configuration->contains("camera_tilt_angle")) {
-      camera_tilt_angle = p_configuration->value("camera_tilt_angle").toInt();
+      m_tilt_angle = p_configuration->value("camera_tilt_angle").toInt();
    }
    if(p_configuration->contains("algorithm_hit_time")) {
       algorithm_hit_time = p_configuration->value("algorithm_hit_time").toFloat();
@@ -111,13 +120,19 @@ void DFTrackingThread::receiveImages() {
    if(p_configuration->contains("bw_min_mod")) {
       bw_min_mod = p_configuration->value("bw_min_mod").toInt();
    }
+   if(p_configuration->contains("perimeter_scale_color")) {
+      perimeter_scale_color = p_configuration->value("perimeter_scale_color").toFloat();
+   }
+   if(p_configuration->contains("perimeter_scale_depth")) {
+      perimeter_scale_depth = p_configuration->value("perimeter_scale_depth").toFloat();
+   }
    
    // initialize rgb processor
    FreenectRGBDProcessor processor;
    processor.setFilterFlag(RGBDProcessorFlags::ComputeKinectDepthBaseline, true);
    
    // grab first frame for initializations
-   p_freenectGrabber->setTiltAngle(camera_tilt_angle);
+   p_freenectGrabber->setTiltAngle(m_tilt_angle);
    p_freenectGrabber->start();
    p_freenectGrabber->waitForNextFrame();
    p_freenectGrabber->copyImageTo(m_currentFrame);
@@ -144,6 +159,13 @@ void DFTrackingThread::receiveImages() {
    
    // application loop
    while(!m_shouldExit) {
+      
+      // check configuration
+      if(m_shouldRecreate) {
+         m_shouldRecreate = false;
+         start_frame_counter = 0;
+      }
+      p_freenectGrabber->setTiltAngle(m_tilt_angle);
       
       // get next frame
       p_freenectGrabber->waitForNextFrame();
@@ -174,10 +196,19 @@ void DFTrackingThread::receiveImages() {
            
          // check if to accumulate
          if(start_frame_counter < max_start_frame_counter) {
+            // debug start
             if(start_frame_counter == 0)
                qDebug() << "[INFO] Start to create basic background model.";
+            
             accumulate_now = true;   
-            start_frame_counter++;         
+            start_frame_counter++;    
+            
+            // emit percentage state
+            emit updateAccumulationState((float)(start_frame_counter * 100.0 / max_start_frame_counter));
+            
+            // debug finish
+            if(start_frame_counter == max_start_frame_counter - 1)
+               qDebug() << "[INFO] Finished to create basic background model.";     
          }
          if(frameCount % accumlate_frame_at == 0) accumulate_now = true;
          
@@ -196,9 +227,32 @@ void DFTrackingThread::receiveImages() {
             m_advancedBWSubtractor.clearStaleEntries();
          }
       
-         // background difference
-         m_advancedYUVSubtractor.backgroundDifference(&m_image_color, iMaskColor);
-         m_advancedBWSubtractor.backgroundDifference(&m_image_depth, iMaskDepth); 
+         // just call this part if this is not the start accumulation
+         if(start_frame_counter >= max_start_frame_counter) {
+            // background difference
+            m_advancedYUVSubtractor.backgroundDifference(&m_image_color, iMaskColor);
+            m_advancedBWSubtractor.backgroundDifference(&m_image_depth, iMaskDepth);
+            
+            // load connected components
+            int num_left = 10, num_right = 10;
+            CvRect * rects_left = new CvRect[num_left];
+            CvRect * rects_right = new CvRect[num_right];
+            CvPoint * centers_left = new CvPoint[num_left];
+            CvPoint * centers_right = new CvPoint[num_right];
+            connectedComponentsColor(iMaskColor, 1, perimeter_scale_color, &num_left, rects_left, centers_left);
+            connectedComponentsDepth(iMaskDepth, 1, perimeter_scale_depth, &num_right, rects_right, centers_right); 
+            
+            // draw rects
+            int n;
+            for(n = 0; n < num_left; n++) {
+            CvPoint p = cvPoint(rects_left[n].x, rects_left[n].y);
+            cvRectangle(&m_image_color, p, cvPoint(rects_left[n].x+rects_left[n].width, rects_left[n].y+rects_left[n].height), green);
+            }
+            for(n = 0; n < num_left; n++) {
+            CvPoint p = cvPoint(rects_right[n].x, rects_right[n].y);
+            cvRectangle(&m_image_depth, p, cvPoint(rects_right[n].x+rects_right[n].width, rects_right[n].y+rects_right[n].height), cvScalar(1));
+            }
+         }
          
          // prepare images for emitting
          resultColor = cv::Mat3b(&m_image_color);
@@ -248,4 +302,118 @@ void DFTrackingThread::loadCalibrationData() {
    } else {
       qWarning() << "[WARNING] calibration file " << path << " is missing!";
    }
+}
+
+// ===========================================
+// Contour segmentation
+// ===========================================
+void DFTrackingThread::connectedComponentsColor(IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {
+	if( p_mem_storage_color==NULL ) p_mem_storage_color = cvCreateMemStorage(0);
+   else cvClearMemStorage(p_mem_storage_color);
+   connectedComponents(p_mem_storage_color, p_contours_color, mask, &m_image_color, poly1_hull0, perimScale, num, bbs, centers);   
+}
+void DFTrackingThread::connectedComponentsDepth(IplImage *mask, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {
+   if( p_mem_storage_depth==NULL ) p_mem_storage_depth = cvCreateMemStorage(0);
+   else cvClearMemStorage(p_mem_storage_depth);
+   connectedComponents(p_mem_storage_depth, p_contours_depth, mask, &m_image_depth, poly1_hull0, perimScale, num, bbs, centers);   
+}
+
+void DFTrackingThread::connectedComponents(CvMemStorage * mem_storage, CvSeq * contours, IplImage *mask, IplImage * img, int poly1_hull0, float perimScale, int *num, CvRect *bbs, CvPoint *centers) {   
+   int close_itr = 1; // TODO: this value is important for noise reduction
+   int contour_approximation_level = 2;
+   
+   // clean up raw mask
+	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );
+	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr ); 
+	CvScalar green = CV_RGB(0,250,0); 
+   
+   
+   // find contours around bigger 
+	CvContourScanner scanner = cvStartFindContours(mask,mem_storage,sizeof(CvContour),CV_RETR_EXTERNAL,CV_CHAIN_APPROX_SIMPLE);
+	CvSeq* c;
+	int numCont = 0;
+	while( (c = cvFindNextContour( scanner )) != NULL ) {
+		double len = cvContourPerimeter( c );      
+		double q = (mask->height + mask->width) / perimScale;           //calculate perimeter len threshold
+		if( len < q ) {                                                //Get rid of blob if it's perimeter is too small
+			cvSubstituteContour( scanner, NULL );
+      } else {                                                       //Smooth it's edges if it's large enough
+		   CvSeq* c_new;
+			if(poly1_hull0)                                             //Polygonal approximation of the segmentation
+	            c_new = cvApproxPoly(c,sizeof(CvContour),mem_storage,CV_POLY_APPROX_DP, contour_approximation_level,0);
+			else                                                        //Convex Hull of the segmentation
+				c_new = cvConvexHull2(c,mem_storage,CV_CLOCKWISE,1);
+         cvSubstituteContour( scanner, c_new );
+			numCont++;
+        }
+	}
+	contours = cvEndFindContours( &scanner );
+   
+   // PAINT THE FOUND REGIONS BACK INTO THE IMAGE
+	//cvZero( mask );
+   cvSet(mask, cvScalar(1));
+	IplImage *maskTemp;
+	//CALC CENTER OF MASS AND OR BOUNDING RECTANGLES
+	if(num != NULL)
+	{
+		int N = *num, numFilled = 0, i=0;
+		CvMoments moments;
+		double M00, M01, M10;
+		maskTemp = cvCloneImage(mask);
+		for(i=0, c=contours; c != NULL; c = c->h_next,i++ )
+		{
+			if(i < N) //Only process up to *num of them
+			{
+				cvDrawContours(maskTemp,c,CV_CVX_WHITE, CV_CVX_WHITE,-1,CV_FILLED,8);
+				//Find the center of each contour
+				if(centers != NULL)
+				{
+					cvMoments(maskTemp,&moments,1);
+					M00 = cvGetSpatialMoment(&moments,0,0);
+					M10 = cvGetSpatialMoment(&moments,1,0);
+					M01 = cvGetSpatialMoment(&moments,0,1);
+					centers[i].x = (int)(M10/M00);
+					centers[i].y = (int)(M01/M00);
+				}
+				//Bounding rectangles around blobs
+				if(bbs != NULL)
+				{
+					bbs[i] = cvBoundingRect(c);
+				}
+				cvZero(maskTemp);
+				numFilled++;
+			}
+			//Draw filled contours into mask
+			cvDrawContours(mask,c,CV_CVX_WHITE,CV_CVX_WHITE,-1,CV_FILLED,8);  // draw to central mask
+         //cvDrawContours(img, c, red, blue, 1, 2, 8);             // draw to rgb
+		} //end looping over contours
+		*num = numFilled;
+		cvReleaseImage( &maskTemp);
+	}
+	//ELSE JUST DRAW PROCESSED CONTOURS INTO THE MASK
+	else
+	{
+		for( c=contours; c != NULL; c = c->h_next )
+		{
+			cvDrawContours(mask,c,CV_CVX_WHITE, CV_CVX_BLACK,-1,CV_FILLED,8);
+         //cvDrawContours(img, c, red, blue, 1, 2, 8);             // draw to rgb
+         CvRect rect = cvBoundingRect(c, 0);
+         cvRectangle(img, cvPoint(rect.x, rect.y), cvPoint(rect.x+rect.width, rect.y+rect.height), green);
+		}
+	}
+   
+}
+
+// ===========================================
+// SLOT: to recreate the background
+// ===========================================
+void DFTrackingThread::slotRecreateBackground() {
+   m_shouldRecreate = true;
+}
+
+// ===========================================
+// SLOT: to change the camera angle
+// ===========================================
+void DFTrackingThread::slotChangeCameraTiltAngle(int angle) {
+   m_tilt_angle = angle;
 }

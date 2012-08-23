@@ -68,7 +68,39 @@ void DFApplicationWindow::initializeLayout() {
 // initializes the control section
 // ===========================================
 void DFApplicationWindow::initializeControls() {
+   // create controls widget
+   p_controlsWidget = new QWidget(this);
+   p_controlsWidgetLayout = new QVBoxLayout(p_controlsWidget);
+   p_controlsWidgetLayout->setAlignment(Qt::AlignTop);
+   p_controlsWidget->setLayout(p_controlsWidgetLayout);
+   p_layout->addWidget(p_controlsWidget, 0, 2, 2, 1);
    
+   // top group box
+   QVBoxLayout * misc_control_layout = new QVBoxLayout;
+   QGroupBox * misc_control_box = new QGroupBox(tr("general"));
+   misc_control_box->setLayout(misc_control_layout);
+   p_controlsWidgetLayout->addWidget(misc_control_box, 0);
+   
+   // create percentage label
+   p_labelStatusCreateBackground = new QLabel(this);
+   p_labelStatusCreateBackground->setText("0 %");
+   p_labelStatusCreateBackground->setAlignment(Qt::AlignHCenter);
+   misc_control_layout->addWidget(p_labelStatusCreateBackground);
+   
+   // create background button
+   p_btnCreateBackground = new QPushButton("recreate background", p_controlsWidget);
+   misc_control_layout->addWidget(p_btnCreateBackground, 0);
+   connect(p_btnCreateBackground, SIGNAL(clicked()), this, SLOT(slotCreateBackground()));   
+   
+   p_tilt_angle = new QSlider(Qt::Horizontal);
+   p_tilt_angle->setValue(0);
+   p_tilt_angle->setMaximum(25);
+   p_tilt_angle->setMinimum(-25);
+   p_tilt_angle->setSingleStep(1);
+   p_tilt_angle->setPageStep(5);
+   p_tilt_angle->setTickPosition(QSlider::TicksBothSides);
+   misc_control_layout->addWidget(p_tilt_angle, 0);
+   connect(p_tilt_angle, SIGNAL(valueChanged(int)), this, SLOT(slotNewTiltAngle(int)));
 }
 
 
@@ -86,6 +118,32 @@ void DFApplicationWindow::slotNewImageDepth(cv::Mat * image) {
 }
 void DFApplicationWindow::slotNewImageDepthMask(cv::Mat * image) {
    p_labelImageDepthMask->setPixmap(QPixmap::fromImage(matFloat2QImage(*image)));
+}
+
+
+// ===========================================
+// SLOT: write new percentage
+// ===========================================
+void DFApplicationWindow::slotNewCreateBackgroundPercentage(float percentage) {
+   p_labelStatusCreateBackground->setText(QString("loading background: %1%").arg(percentage));
+}
+
+
+// ===========================================
+// SLOT: emits the signal, that the background
+// need to be renewed
+// ===========================================
+void DFApplicationWindow::slotCreateBackground() {
+   emit fireNewBackgroundCreation();
+}
+
+
+// ===========================================
+// SLOT: emits the signal, that contains the
+// new camera tilt angle
+// ===========================================
+void DFApplicationWindow::slotNewTiltAngle(int value) {
+   emit fireNewTiltAngle(value);
 }
 
 

@@ -17,6 +17,11 @@
 #include <QImage>
 #include <QWidget>
 #include <QGridLayout>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QGroupBox>
+#include <QSlider>
 #include <cv.h>  
 
 class DFApplicationWindow : public QMainWindow {
@@ -26,11 +31,23 @@ public:
    explicit DFApplicationWindow(QObject * parent = 0);
    ~DFApplicationWindow(); 
    
+   void setTiltAngle(int value) { p_tilt_angle->setValue(value); }
+   
 public slots:
    void slotNewImageColor(cv::Mat * image);
    void slotNewImageColorMask(cv::Mat * image);
    void slotNewImageDepth(cv::Mat * image);
    void slotNewImageDepthMask(cv::Mat * image);
+   void slotNewCreateBackgroundPercentage(float percentage);
+
+private slots:
+   void slotCreateBackground();
+   void slotNewTiltAngle(int value);
+   
+signals:
+   void fireNewBackgroundCreation();
+   void fireNewTiltAngle(int angle);
+   
    
 protected:
    void initializeLayout();
@@ -53,6 +70,12 @@ protected:
    
    //////////////////////////////
    // control section
+   QWidget * p_controlsWidget;
+   QVBoxLayout * p_controlsWidgetLayout;
+   
+   QLabel * p_labelStatusCreateBackground;
+   QPushButton * p_btnCreateBackground;
+   QSlider * p_tilt_angle;
       
    
 };

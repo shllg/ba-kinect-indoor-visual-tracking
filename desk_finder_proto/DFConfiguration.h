@@ -65,6 +65,19 @@
  * # default: 1
  * bw_min_mod              > unsigned integer
  * 
+ * # Defines the size of recognized elements. The larger the value is
+ * # the more elements will be recognized. Value for the color image.
+ * # Use this without the f in float deklaration (1.0 not 1.0f).
+ * # default: 4.0
+ * perimeter_scale_color      > unsigned float
+ * 
+ * # Defines the size of recognized elements. The larger the value is
+ * # the more elements will be recognized. Value for the depth image.
+ * # Use this without the f in float deklaration (1.0 not 1.0f).
+ * # default: 4.0
+ * perimeter_scale_depth      > unsigned float
+ * 
+ * 
  * 
  * author: Sascha Hillig
  * email: email@wonderweblabs.io 
