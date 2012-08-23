@@ -3,6 +3,8 @@ QT4_WRAP_CPP(moc_sources
    AdvancedYUVSubtractor.h
    DeskFinder.h
    DFApiHandler.h
+   DFApiJsonFileWriter.h
+   DFApiProtocol.h
    DFApplicationWindow.h
    DFConfiguration.h
    DFTrackingThread.h
@@ -12,10 +14,12 @@ INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
 SET(desk_finder_proto_sources ${moc_sources} #${uic_sources}
    main.cpp
+   DFApiProtocol.h
    AdvancedBWSubtractor.cpp AdvancedBWSubtractor.h
    AdvancedYUVSubtractor.cpp AdvancedYUVSubtractor.h
    DeskFinder.cpp DeskFinder.h
    DFApiHandler.cpp DFApiHandler.h
+   DFApiJsonFileWriter.cpp DFApiJsonFileWriter.h
    DFApplicationWindow.cpp DFApplicationWindow.h
    DFConfiguration.cpp DFConfiguration.h
    DFTrackingThread.cpp DFTrackingThread.h
