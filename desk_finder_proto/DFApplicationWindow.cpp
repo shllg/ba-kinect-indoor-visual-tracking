@@ -10,8 +10,23 @@ p_parent(parent) {
    setWindowTitle(tr("DeskFinder Prototype Application"));
    resize(1300, 750);
    
+   initializeMenuBar();       // create menu bar
    initializeLayout();        // create basic components
    initializeControls();      // create control section
+}
+
+// ===========================================
+// initializes the menu bar
+// ===========================================
+void DFApplicationWindow::initializeMenuBar() {
+   p_fileMenu = menuBar()->addMenu(tr("&File"));
+   
+   // save settings action
+   p_saveCurrentSettings = new QAction(tr("save settings"), this);
+   p_saveCurrentSettings->setStatusTip(tr("Saves the made settings so that they will be loaded on next startup."));
+   p_fileMenu->addAction(p_saveCurrentSettings);
+   connect(p_saveCurrentSettings, SIGNAL(triggered(bool)), this, SLOT(slotSaveSettings(bool)));
+   
 }
 
 // ===========================================
@@ -145,6 +160,17 @@ void DFApplicationWindow::slotCreateBackground() {
 void DFApplicationWindow::slotNewTiltAngle(int value) {
    emit fireNewTiltAngle(value);
 }
+
+
+// ===========================================
+// SLOT: emits the signal, that the settings 
+// of the GUI are save persitent
+// ===========================================
+void DFApplicationWindow::slotSaveSettings(bool checked) {
+   emit fireSaveSettings();
+}
+
+
 
 
 // ===========================================

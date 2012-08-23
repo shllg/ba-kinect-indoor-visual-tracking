@@ -45,6 +45,9 @@ public:
    explicit DeskFinder();           // constructor
    ~DeskFinder();                   // destructor
    
+public slots:
+   void slotSaveGUIDataPersitent();
+   
 protected:
    void initialize();             
      

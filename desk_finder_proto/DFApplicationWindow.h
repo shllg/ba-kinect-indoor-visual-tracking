@@ -22,6 +22,9 @@
 #include <QPushButton>
 #include <QGroupBox>
 #include <QSlider>
+#include <QMenuBar>
+#include <QMenu>
+#include <QAction>
 #include <cv.h>  
 
 class DFApplicationWindow : public QMainWindow {
@@ -31,6 +34,7 @@ public:
    explicit DFApplicationWindow(QObject * parent = 0);
    ~DFApplicationWindow(); 
    
+   int tiltAngle() { return p_tilt_angle->value(); } 
    void setTiltAngle(int value) { p_tilt_angle->setValue(value); }
    
 public slots:
@@ -43,17 +47,24 @@ public slots:
 private slots:
    void slotCreateBackground();
    void slotNewTiltAngle(int value);
+   void slotSaveSettings(bool checked);
    
 signals:
    void fireNewBackgroundCreation();
    void fireNewTiltAngle(int angle);
+   void fireSaveSettings();
    
    
 protected:
+   void initializeMenuBar();
    void initializeLayout();
    void initializeControls();   
    QImage mat3b2QImage(const cv::Mat3b &src);
    QImage matFloat2QImage(const cv::Mat_<double> &src);
+   
+   // menu bar - file menu
+   QMenu * p_fileMenu;
+   QAction * p_saveCurrentSettings;
    
    // general attributes
    QObject * p_parent;

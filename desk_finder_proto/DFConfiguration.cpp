@@ -79,9 +79,9 @@ bool DFConfiguration::writeConfiguration() {
          xmlWriter->writeStartElement("item");
          xmlWriter->writeAttribute("name", keys.at(i));
 			xmlWriter->writeCharacters(p_configMap->value(keys.at(i)));
+		   xmlWriter->writeEndElement();
       }
       
-		xmlWriter->writeEndElement();
 		xmlWriter->writeEndElement();
 		xmlWriter->writeEndDocument();
       delete xmlWriter;      

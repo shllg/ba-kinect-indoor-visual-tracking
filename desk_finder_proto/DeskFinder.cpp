@@ -81,7 +81,29 @@ void DeskFinder::initialize() {
       // tilt angle
       connect(p_window, SIGNAL(fireNewTiltAngle(int)), 
               p_trackingThread, SLOT(slotChangeCameraTiltAngle(int)));
+      
+      // save settings
+      connect(p_window, SIGNAL(fireSaveSettings()), 
+              this, SLOT(slotSaveGUIDataPersitent()));
    }
 }
+
+// ===========================================
+// SLOT: gets data from gui and saves it 
+// persitent to configuration
+// ===========================================
+void DeskFinder::slotSaveGUIDataPersitent() {
+   if(m_runGUI) {
+      qDebug() << "[INFO] Save GUI configuration persitent...";
+      
+      p_configuration->setValue("camera_tilt_angle", QString("%1").arg(p_window->tiltAngle()));
+         
+      // write
+      p_configuration->writeConfiguration();
+      qDebug() << "[INFO] ... saving configuration done.";
+   }
+}
+
+
 
 
