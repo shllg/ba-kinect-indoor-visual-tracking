@@ -69,10 +69,14 @@ void DFTrackingThread::receiveImages() {
    float algorithm_hit_time = 1.0f;
    bool accumulate_now = false;
    bool clear_stale_entries_now = false;
-   int yuv_max_mods[3] = {3, 1, 1};
-   int yuv_min_mods[3] = {10, 1, 1};
-   int bw_max_mod = 3;
-   int bw_min_mod = 1;
+   m_yuv_max_mods[0] = 3;
+   m_yuv_max_mods[1] = 1;
+   m_yuv_max_mods[2] = 1;
+   m_yuv_min_mods[0] = 10;
+   m_yuv_min_mods[1] = 1;
+   m_yuv_min_mods[2] = 1;
+   m_bw_max_mod = 3;
+   m_bw_min_mod = 1;
    bool modulationChanged = true;
    float perimeter_scale_color = 4.0;
    float perimeter_scale_depth = 4.0;
@@ -97,28 +101,28 @@ void DFTrackingThread::receiveImages() {
       algorithm_hit_time = p_configuration->value("algorithm_hit_time").toFloat();
    }
    if(p_configuration->contains("yuv_max_mods_0")) {
-      yuv_max_mods[0] = p_configuration->value("yuv_max_mods_0").toInt();
+      m_yuv_max_mods[0] = p_configuration->value("yuv_max_mods_0").toInt();
    }
    if(p_configuration->contains("yuv_max_mods_1")) {
-      yuv_max_mods[1] = p_configuration->value("yuv_max_mods_1").toInt();
+      m_yuv_max_mods[1] = p_configuration->value("yuv_max_mods_1").toInt();
    }
    if(p_configuration->contains("yuv_max_mods_2")) {
-      yuv_max_mods[2] = p_configuration->value("yuv_max_mods_2").toInt();
+      m_yuv_max_mods[2] = p_configuration->value("yuv_max_mods_2").toInt();
    }
    if(p_configuration->contains("yuv_min_mods_0")) {
-      yuv_min_mods[0] = p_configuration->value("yuv_min_mods_0").toInt();
+      m_yuv_min_mods[0] = p_configuration->value("yuv_min_mods_0").toInt();
    }
    if(p_configuration->contains("yuv_min_mods_1")) {
-      yuv_min_mods[1] = p_configuration->value("yuv_min_mods_1").toInt();
+      m_yuv_min_mods[1] = p_configuration->value("yuv_min_mods_1").toInt();
    }
    if(p_configuration->contains("yuv_min_mods_2")) {
-      yuv_min_mods[2] = p_configuration->value("yuv_min_mods_2").toInt();
+      m_yuv_min_mods[2] = p_configuration->value("yuv_min_mods_2").toInt();
    }
    if(p_configuration->contains("bw_max_mod")) {
-      bw_max_mod = p_configuration->value("bw_max_mod").toInt();
+      m_bw_max_mod = p_configuration->value("bw_max_mod").toInt();
    }
    if(p_configuration->contains("bw_min_mod")) {
-      bw_min_mod = p_configuration->value("bw_min_mod").toInt();
+      m_bw_min_mod = p_configuration->value("bw_min_mod").toInt();
    }
    if(p_configuration->contains("perimeter_scale_color")) {
       perimeter_scale_color = p_configuration->value("perimeter_scale_color").toFloat();
@@ -175,15 +179,15 @@ void DFTrackingThread::receiveImages() {
       // set channel modulations if the modulation was changed
       if(modulationChanged) {
          modulationChanged = false;
-         m_advancedYUVSubtractor.setMaxMod(0, yuv_max_mods[0]);
-         m_advancedYUVSubtractor.setMaxMod(1, yuv_max_mods[1]);
-         m_advancedYUVSubtractor.setMaxMod(2, yuv_max_mods[2]);
-         m_advancedYUVSubtractor.setMinMod(0, yuv_min_mods[0]);
-         m_advancedYUVSubtractor.setMinMod(1, yuv_min_mods[1]);
-         m_advancedYUVSubtractor.setMinMod(2, yuv_min_mods[2]);
+         m_advancedYUVSubtractor.setMaxMod(0, m_yuv_max_mods[0]);
+         m_advancedYUVSubtractor.setMaxMod(1, m_yuv_max_mods[1]);
+         m_advancedYUVSubtractor.setMaxMod(2, m_yuv_max_mods[2]);
+         m_advancedYUVSubtractor.setMinMod(0, m_yuv_min_mods[0]);
+         m_advancedYUVSubtractor.setMinMod(1, m_yuv_min_mods[1]);
+         m_advancedYUVSubtractor.setMinMod(2, m_yuv_min_mods[2]);
          
-         m_advancedBWSubtractor.setMaxMod(bw_max_mod);
-         m_advancedBWSubtractor.setMinMod(bw_min_mod);
+         m_advancedBWSubtractor.setMaxMod(m_bw_max_mod);
+         m_advancedBWSubtractor.setMinMod(m_bw_min_mod);
       }
    
       // call algorith after a specified time
@@ -198,7 +202,7 @@ void DFTrackingThread::receiveImages() {
          if(start_frame_counter < max_start_frame_counter) {
             // debug start
             if(start_frame_counter == 0)
-               qDebug() << "[INFO] Start to create basic background model.";
+               qDebug() << "[INFO] Start to create basic background model. ";
             
             accumulate_now = true;   
             start_frame_counter++;    
@@ -207,18 +211,21 @@ void DFTrackingThread::receiveImages() {
             emit updateAccumulationState((float)(start_frame_counter * 100.0 / max_start_frame_counter));
             
             // debug finish
-            if(start_frame_counter == max_start_frame_counter - 1)
+            if(start_frame_counter >= max_start_frame_counter - 1)
                qDebug() << "[INFO] Finished to create basic background model.";     
          }
-         if(frameCount % accumlate_frame_at == 0) accumulate_now = true;
+         if(accumlate_frame_at > 0 && frameCount % accumlate_frame_at == 0) 
+            accumulate_now = true;
          
          // check if to clear stale entries
-         if(frameCount % clear_stale_entries_at == 0) clear_stale_entries_now = true;
+         if(clear_stale_entries_at > 0 && frameCount % clear_stale_entries_at == 0) 
+            clear_stale_entries_now = true;
          
          // accumulate background
          if(accumulate_now) {
             m_advancedYUVSubtractor.accumulateBackground(&m_image_color);  
             m_advancedBWSubtractor.accumulateBackground(&m_image_depth);
+            accumulate_now = false;
             clear_stale_entries_now = true;
          } else if(clear_stale_entries_now) {
             qDebug() << "[INFO] Clearing stale entries.";
@@ -252,6 +259,7 @@ void DFTrackingThread::receiveImages() {
             CvPoint p = cvPoint(rects_right[n].x, rects_right[n].y);
             cvRectangle(&m_image_depth, p, cvPoint(rects_right[n].x+rects_right[n].width, rects_right[n].y+rects_right[n].height), cvScalar(1));
             }
+
          }
          
          // prepare images for emitting
@@ -270,10 +278,10 @@ void DFTrackingThread::receiveImages() {
          if(frameCount >= max_frame_count) frameCount = 0;
            
          // finish loop
-         frameCount++;
          time.restart();
+         frameCount++;
       }
-      
+                  
       cv::waitKey(10);
    }
    
@@ -325,7 +333,7 @@ void DFTrackingThread::connectedComponents(CvMemStorage * mem_storage, CvSeq * c
    // clean up raw mask
 	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );
 	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr ); 
-	CvScalar green = CV_RGB(0,250,0); 
+	CvScalar green = CV_RGB(0,250,0);
    
    
    // find contours around bigger 
@@ -416,4 +424,26 @@ void DFTrackingThread::slotRecreateBackground() {
 // ===========================================
 void DFTrackingThread::slotChangeCameraTiltAngle(int angle) {
    m_tilt_angle = angle;
+}
+
+// ===========================================
+// SLOT: color modulations
+// ===========================================
+void DFTrackingThread::slotChangeColorMod(bool max, int index, int value) {
+   if(max) {
+      m_yuv_max_mods[index] = value;
+   } else {
+      m_yuv_min_mods[index] = value;
+   }
+}
+
+// ===========================================
+// SLOT: depth modulations
+// ===========================================
+void DFTrackingThread::slotChangeDepthMod(bool max, int value) {
+   if(max) {
+      m_bw_max_mod = value;
+   } else {
+      m_bw_min_mod = value;
+   }
 }

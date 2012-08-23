@@ -31,6 +31,7 @@ der TH Wildau [FH]."
 #include "DFConfiguration.h"
 #include "DFApplicationWindow.h"
 #include "DFTrackingThread.h"
+#include "DFApiHandler.h"
 
 using namespace ntk;
 using namespace cv;
@@ -54,8 +55,10 @@ protected:
    DFConfiguration * p_configuration;
    DFApplicationWindow * p_window;
    DFTrackingThread * p_trackingThread;
+   DFApiHandler * p_apiHandler;
    
    bool m_runGUI;
+   bool m_runAPI;
    
 };
     

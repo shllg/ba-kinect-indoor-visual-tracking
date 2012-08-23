@@ -9,12 +9,43 @@
  * file call writeConfiguration(). This method will return true if the
  * save action to the file was successful.
  * 
- * Possible default values
+ * Possible default values:
  * 
+ * -----------------------------------------------------------------
+ * -- Application
+ * # Defines the available places for the viewport of the camera.
+ * # default: 1
+ * available_places     > unsigned integer
+ * 
+ * # The id of the camera to identify it in multiple network setups.
+ * # default: 1
+ * camera_id            > unsigned integer
+ * 
+ * 
+ * -----------------------------------------------------------------
+ * -- API
+ * # This defines the mode the api is running with. Currently there 
+ * # is a support only for json-file output ( see api_json_file_path )
+ * # 0 - API off
+ * # 1 - json file output - see api_json_file_path
+ * # default: 0
+ * api_mode             > unsigned integer
+ * 
+ * # Defines the path including the filename and fileending for the
+ * # json file api
+ * # default: cam_output.json
+ * api_json_file_path   > string with fileending
+ *
+ * 
+ * -----------------------------------------------------------------
+ * -- GUI
  * # whether to start the GUI or not
  * # default: false
  * run_gui        >        true / false
  * 
+ * 
+ * -----------------------------------------------------------------
+ * -- Algorithm
  * # relative or absolute path to the calibration file
  * # default: NULL
  * calibration_file_path   >   Path to the calib_file.yml as String

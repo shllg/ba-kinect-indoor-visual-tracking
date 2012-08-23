@@ -37,6 +37,23 @@ public:
    int tiltAngle() { return p_tilt_angle->value(); } 
    void setTiltAngle(int value) { p_tilt_angle->setValue(value); }
    
+   int advMaxMod1() { return p_adv_max_mod_1->value(); }
+   void setAdvMaxMod1(int value) { p_adv_max_mod_1->setValue(value); }
+   int advMaxMod2() { return p_adv_max_mod_2->value(); }
+   void setAdvMaxMod2(int value) { p_adv_max_mod_2->setValue(value); }
+   int advMaxMod3() { return p_adv_max_mod_3->value(); }
+   void setAdvMaxMod3(int value) { p_adv_max_mod_3->setValue(value); }
+   int advMinMod1() { return p_adv_min_mod_1->value(); }
+   void setAdvMinMod1(int value) { p_adv_min_mod_1->setValue(value); }
+   int advMinMod2() { return p_adv_min_mod_2->value(); }
+   void setAdvMinMod2(int value) { p_adv_min_mod_2->setValue(value); }
+   int advMinMod3() { return p_adv_min_mod_3->value(); }
+   void setAdvMinMod3(int value) { p_adv_min_mod_2->setValue(value); }
+   int advDepthMaxMod() { return p_adv_depth_max_mod->value(); }
+   void setAdvDepthMaxMod(int value) { p_adv_depth_max_mod->setValue(value); }
+   int advDepthMinMod() { return p_adv_depth_min_mod->value(); }
+   void setAdvDepthMinMod(int value) { p_adv_depth_min_mod->setValue(value); }
+   
 public slots:
    void slotNewImageColor(cv::Mat * image);
    void slotNewImageColorMask(cv::Mat * image);
@@ -53,6 +70,8 @@ signals:
    void fireNewBackgroundCreation();
    void fireNewTiltAngle(int angle);
    void fireSaveSettings();
+   void fireColorModChanged(bool max, int index, int value);
+   void fireDepthModChanged(bool max, int value);
    
    
 protected:
@@ -80,13 +99,33 @@ protected:
    QLabel * p_labelImageDepthMask;
    
    //////////////////////////////
-   // control section
+   // control section - basics
    QWidget * p_controlsWidget;
    QVBoxLayout * p_controlsWidgetLayout;
    
    QLabel * p_labelStatusCreateBackground;
    QPushButton * p_btnCreateBackground;
    QSlider * p_tilt_angle;
+   
+   // control section - advanced algorithm
+   QGroupBox * p_adv_group_box;
+   QSlider * p_adv_max_mod_1;
+   QSlider * p_adv_max_mod_2;
+   QSlider * p_adv_max_mod_3;
+   QSlider * p_adv_min_mod_1;
+   QSlider * p_adv_min_mod_2;
+   QSlider * p_adv_min_mod_3;
+   QLabel * p_adv_max_mod_1_label;
+   QLabel * p_adv_max_mod_2_label;
+   QLabel * p_adv_max_mod_3_label;
+   QLabel * p_adv_min_mod_1_label;
+   QLabel * p_adv_min_mod_2_label;
+   QLabel * p_adv_min_mod_3_label;
+   
+   QSlider * p_adv_depth_max_mod;
+   QSlider * p_adv_depth_min_mod;
+   QLabel * p_adv_depth_max_mod_label;
+   QLabel * p_adv_depth_min_mod_label;
       
    
 };

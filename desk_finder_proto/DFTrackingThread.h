@@ -40,6 +40,8 @@ public:
 public slots:
    void slotRecreateBackground();
    void slotChangeCameraTiltAngle(int angle);
+   void slotChangeColorMod(bool max, int index, int value);
+   void slotChangeDepthMod(bool max, int value);
 
 signals:
    void updatedImageDataColor(cv::Mat * image);
@@ -60,6 +62,11 @@ protected:
    bool m_shouldExit;
    int m_tilt_angle;
    bool m_shouldRecreate;
+   
+   int m_yuv_max_mods[3];
+   int m_yuv_min_mods[3];
+   int m_bw_max_mod;
+   int m_bw_min_mod;
    
    QObject * p_parent;
    DFConfiguration * p_configuration;

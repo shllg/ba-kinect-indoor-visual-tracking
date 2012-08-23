@@ -2,6 +2,7 @@ QT4_WRAP_CPP(moc_sources
    AdvancedBWSubtractor.h
    AdvancedYUVSubtractor.h
    DeskFinder.h
+   DFApiHandler.h
    DFApplicationWindow.h
    DFConfiguration.h
    DFTrackingThread.h
@@ -14,6 +15,7 @@ SET(desk_finder_proto_sources ${moc_sources} #${uic_sources}
    AdvancedBWSubtractor.cpp AdvancedBWSubtractor.h
    AdvancedYUVSubtractor.cpp AdvancedYUVSubtractor.h
    DeskFinder.cpp DeskFinder.h
+   DFApiHandler.cpp DFApiHandler.h
    DFApplicationWindow.cpp DFApplicationWindow.h
    DFConfiguration.cpp DFConfiguration.h
    DFTrackingThread.cpp DFTrackingThread.h

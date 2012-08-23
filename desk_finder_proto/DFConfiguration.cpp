@@ -38,7 +38,16 @@ DFConfiguration::~DFConfiguration() {
 // loads the default configuration
 // ===========================================
 void DFConfiguration::loadDefaultConfiguration() {
+   // application
+   p_configMap->insert("available_places", "1");
+   p_configMap->insert("camera_id", "1");
+   p_configMap->insert("api_json_file_path", "cam_output.json");
+   p_configMap->insert("api_mode", "0");
+   
+   // gui
    p_configMap->insert("run_gui", "false");
+   
+   // algorithm
    p_configMap->insert("akkumulation_start_frames", "1000");
    p_configMap->insert("accumlate_frame_at", "500");
    p_configMap->insert("clear_stale_entries_at", "1000");

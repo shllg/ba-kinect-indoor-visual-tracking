@@ -42,6 +42,12 @@ void DeskFinder::initialize() {
       m_runGUI = true;
    }
    
+   // run API?
+   m_runAPI = false;
+   if(p_configuration->contains("api_mode") && p_configuration->value("api_mode") != "0") {
+      m_runAPI = true;
+   }
+   
    
    // create main window
    if(m_runGUI) {
@@ -50,6 +56,30 @@ void DeskFinder::initialize() {
 
       if(p_configuration->contains("camera_tilt_angle")) {
          p_window->setTiltAngle(p_configuration->value("camera_tilt_angle").toInt());
+      }
+      if(p_configuration->contains("yuv_max_mods_0")) {
+         p_window->setAdvMaxMod1(p_configuration->value("yuv_max_mods_0").toInt());
+      }
+      if(p_configuration->contains("yuv_max_mods_1")) {
+         p_window->setAdvMaxMod2(p_configuration->value("yuv_max_mods_1").toInt());
+      }
+      if(p_configuration->contains("yuv_max_mods_2")) {
+         p_window->setAdvMaxMod3(p_configuration->value("yuv_max_mods_2").toInt());
+      }
+      if(p_configuration->contains("yuv_min_mods_0")) {
+         p_window->setAdvMinMod1(p_configuration->value("yuv_min_mods_0").toInt());
+      }
+      if(p_configuration->contains("yuv_min_mods_1")) {
+         p_window->setAdvMinMod2(p_configuration->value("yuv_min_mods_1").toInt());
+      }
+      if(p_configuration->contains("yuv_min_mods_2")) {
+         p_window->setAdvMinMod3(p_configuration->value("yuv_min_mods_2").toInt());
+      }
+      if(p_configuration->contains("bw_max_mod")) {
+         p_window->setAdvDepthMaxMod(p_configuration->value("bw_max_mod").toInt());
+      }
+      if(p_configuration->contains("bw_min_mod")) {
+         p_window->setAdvDepthMinMod(p_configuration->value("bw_min_mod").toInt());
       }
    }
    
@@ -85,6 +115,17 @@ void DeskFinder::initialize() {
       // save settings
       connect(p_window, SIGNAL(fireSaveSettings()), 
               this, SLOT(slotSaveGUIDataPersitent()));
+      
+      // connect modulation values
+      connect(p_window, SIGNAL(fireColorModChanged(bool,int,int)), 
+              p_trackingThread, SLOT(slotChangeColorMod(bool,int,int)));
+      connect(p_window, SIGNAL(fireDepthModChanged(bool,int)), 
+              p_trackingThread, SLOT(slotChangeDepthMod(bool,int)));
+   }
+   
+   // create api
+   if(m_runAPI) {
+      p_apiHandler = new DFApiHandler(this, p_configuration);
    }
 }
 
@@ -97,7 +138,16 @@ void DeskFinder::slotSaveGUIDataPersitent() {
       qDebug() << "[INFO] Save GUI configuration persitent...";
       
       p_configuration->setValue("camera_tilt_angle", QString("%1").arg(p_window->tiltAngle()));
-         
+      p_configuration->setValue("yuv_max_mods_0", QString("%1").arg(p_window->advMaxMod1()));
+      p_configuration->setValue("yuv_max_mods_1", QString("%1").arg(p_window->advMaxMod2()));
+      p_configuration->setValue("yuv_max_mods_2", QString("%1").arg(p_window->advMaxMod3()));
+      p_configuration->setValue("yuv_min_mods_0", QString("%1").arg(p_window->advMinMod1()));
+      p_configuration->setValue("yuv_min_mods_1", QString("%1").arg(p_window->advMinMod2()));
+      p_configuration->setValue("yuv_min_mods_2", QString("%1").arg(p_window->advMinMod3()));
+      p_configuration->setValue("bw_max_mod", QString("%1").arg(p_window->advDepthMaxMod()));
+      p_configuration->setValue("bw_min_mod", QString("%1").arg(p_window->advDepthMinMod()));      
+      
+      
       // write
       p_configuration->writeConfiguration();
       qDebug() << "[INFO] ... saving configuration done.";
