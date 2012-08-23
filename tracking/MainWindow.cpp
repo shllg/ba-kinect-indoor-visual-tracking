@@ -95,11 +95,11 @@ void MainWindow::initializeControls() {
    connect(p_btnCreateBackground, SIGNAL(clicked()), this, SLOT(slotCreateBackground()));   
    
    p_tilt_angle = new QSlider(Qt::Horizontal);
+   p_tilt_angle->setValue(0);
    p_tilt_angle->setMaximum(25);
    p_tilt_angle->setMinimum(-25);
    p_tilt_angle->setSingleStep(1);
    p_tilt_angle->setPageStep(5);
-   p_tilt_angle->setValue(0);
    p_tilt_angle->setTickPosition(QSlider::TicksBothSides);
    misc_control_layout->addWidget(p_tilt_angle, 0);
    

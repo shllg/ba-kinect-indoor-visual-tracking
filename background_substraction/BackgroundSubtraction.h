@@ -18,7 +18,7 @@
 #include "MainWindow.h"
 #include "RGBSubtractor.h"
 #include "BWSubtractor.h"
-#include "AdvancedRGBSubtractor.h"
+#include "AdvancedYUVSubtractor.h"
 #include "AdvancedBWSubtractor.h"
 
 using namespace ntk;
@@ -57,7 +57,7 @@ protected:
    
    RGBSubtractor m_rgbSubtractor;
    BWSubtractor m_bwSubtractor;
-   AdvancedRGBSubtractor m_advancedYUVSubtractor;
+   AdvancedYUVSubtractor m_advancedYUVSubtractor;
    AdvancedBWSubtractor m_advancedBWSubtractor;
    
    CvMemStorage * p_mem_storage_right;

@@ -1,5 +1,5 @@
-#ifndef ADVANCEDRGBSUBSTRACTOR_H
-#define ADVANCEDRGBSUBSTRACTOR_H
+#ifndef ADVANCEDYUVSUBSTRACTOR_H
+#define ADVANCEDYUVSUBSTRACTOR_H
 
 #include <ntk/ntk.h>
 #include <ntk/utils/debug.h>
@@ -28,12 +28,12 @@ typedef struct code_book {
 } codeBook;
 
 
-class AdvancedRGBSubtractor : public QObject {
+class AdvancedYUVSubtractor : public QObject {
    Q_OBJECT
 
 public:
-   explicit AdvancedRGBSubtractor(QObject *parent = 0);
-   ~AdvancedRGBSubtractor();
+   explicit AdvancedYUVSubtractor(QObject *parent = 0);
+   ~AdvancedYUVSubtractor();
    
    void initialize(IplImage * i);
    void accumulateBackground(IplImage * i);
@@ -64,4 +64,4 @@ protected:
    int m_minMod[CHANNELS];          // subtracts number from min level for determining foreground 
 };
   
-#endif //ADVANCEDRGBSUBSTRACTOR_H
+#endif //ADVANCEDYUVSUBSTRACTOR_H

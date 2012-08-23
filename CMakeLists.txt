@@ -52,4 +52,6 @@ ADD_SUBDIRECTORY(algorithm_tester)
 ADD_SUBDIRECTORY(background_substraction)
 # add tracking
 ADD_SUBDIRECTORY(tracking)
+# add tracking
+ADD_SUBDIRECTORY(desk_finder_proto)
 

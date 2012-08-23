@@ -3,6 +3,7 @@
 #include <iostream>
 using namespace std;
 
+#include <QDir>
 #include <cv.h>
 
 //Just some convienience macros
@@ -83,8 +84,6 @@ TrackingThread::~TrackingThread() {
 void TrackingThread::initialize() {
    p_freenectGrabber = new FreenectGrabber();
    p_freenectGrabber->connectToDevice();
-   p_freenectGrabber->start();
-	p_freenectGrabber->setTiltAngle(0);
    
    p_mem_storage_color = NULL;
    p_mem_storage_depth = NULL;
@@ -109,15 +108,18 @@ void TrackingThread::receiveImages() {
    int createModel = 0;
    float perimScale = 4.0;
    
+   // load calibration data
+   loadCalibrationData();
    
    // initialize rgb processor
    FreenectRGBDProcessor processor;
    processor.setFilterFlag(RGBDProcessorFlags::ComputeKinectDepthBaseline, true);
    
    // config and first frame
+   p_freenectGrabber->setTiltAngle(0);
+   p_freenectGrabber->start();
    p_freenectGrabber->waitForNextFrame();
    p_freenectGrabber->copyImageTo(m_currentFrame);
-   p_freenectGrabber->setTiltAngle(-25);
    processor.processImage(m_currentFrame);
    m_image_color = (IplImage) m_currentFrame.rgbRef();
    m_image_depth = (IplImage) m_currentFrame.depthRef();
@@ -367,6 +369,27 @@ void TrackingThread::connectedComponents(CvMemStorage * mem_storage, CvSeq * con
          cvRectangle(img, cvPoint(rect.x, rect.y), cvPoint(rect.x+rect.width, rect.y+rect.height), green);
 		}
 	}
+   
+}
+
+
+// ===========================================
+// 
+// ===========================================
+void TrackingThread::loadCalibrationData() {
+   ntk::RGBDCalibration* calib_data = 0;
+   calib_data = p_freenectGrabber->calibrationData();
+   
+   if (QDir::current().exists("../../kinect_calibration.yml")) {
+      cout << "[INFO] Using kinect_calibration.yml from local folder..." << endl;
+      calib_data = new RGBDCalibration();
+      calib_data->loadFromFile("../../kinect_calibration.yml");
+      p_freenectGrabber->setCalibrationData(*calib_data);
+      cout << "[INFO] ... calibration finished." << endl;
+   } else {
+      cout << "[WARNING] calibration file kinect_calibration.yml is missing!" << endl;
+   }
+   
    
 }
 

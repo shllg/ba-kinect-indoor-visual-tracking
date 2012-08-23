@@ -1,4 +1,4 @@
-#include "AdvancedRGBSubtractor.h"
+#include "AdvancedBWSubtractor.h"
 #include <cv.h>
 
 #include <iostream>
@@ -7,14 +7,14 @@ using namespace std;
 // ===========================================
 // constructor
 // ===========================================
-AdvancedRGBSubtractor::AdvancedRGBSubtractor(QObject *parent) {
+AdvancedBWSubtractor::AdvancedBWSubtractor(QObject *parent) {
    
 }
 
 // ===========================================
 // destructor
 // ===========================================
-AdvancedRGBSubtractor::~AdvancedRGBSubtractor() {
+AdvancedBWSubtractor::~AdvancedBWSubtractor() {
    if(p_yuvImage) cvReleaseImage(&p_yuvImage);
    delete [] p_cb;   
 }
@@ -22,33 +22,19 @@ AdvancedRGBSubtractor::~AdvancedRGBSubtractor() {
 // ===========================================
 // initialize method, needs the first frame
 // ===========================================
-void AdvancedRGBSubtractor::initialize(IplImage * i) {
+void AdvancedBWSubtractor::initialize(IplImage * i) {
    p_yuvImage = cvCloneImage(i);
-	//p_iMask = cvCreateImage( cvGetSize(i), IPL_DEPTH_8U, 1 );
-	//cvSet(p_iMask,cvScalar(255));
    
    m_imageLength = i->width * i->height;
-   p_cb = new codeBook[m_imageLength];
-   m_numberChannels = CHANNELS;
+   p_cb = new codeBook_depth[m_imageLength];
    
    for(int f = 0; f < m_imageLength; f++) {
       p_cb[f].numEntries = 0;
    }
-   for(int n = 0; n < m_numberChannels; n++) {
-      m_cbBounds[n] = 10;    // learning boundaries factor
-   }
+   m_cbBounds = 10;
    
-   // allow threshold settings for all channels simultaneously
-   m_channelsActive[0] = true;
-   m_channelsActive[1] = true;
-   m_channelsActive[2] = true;
-   
-	m_maxMod[0] = 3;  //Set color thresholds to default values
-	m_minMod[0] = 10;
-	m_maxMod[1] = 1;
-	m_minMod[1] = 1;
-	m_maxMod[2] = 1;
-	m_minMod[2] = 1;
+	m_maxMod = 255;  //Set thresholds to default values
+	m_minMod = 255;
 }
 
 
@@ -56,37 +42,39 @@ void AdvancedRGBSubtractor::initialize(IplImage * i) {
 // ===========================================
 // 
 // ===========================================   
-void AdvancedRGBSubtractor::accumulateBackground(IplImage * i) {
+void AdvancedBWSubtractor::accumulateBackground(IplImage * i) {
    // convert to YUV image
-   cvCvtColor(i, p_yuvImage, CV_BGR2YCrCb);
-   p_Color = (uchar *)((p_yuvImage)->imageData);
+   cvConvertScale(i, p_yuvImage, 1, 0);
+   
+   p_Color = (int *)((p_yuvImage)->imageData);
    for(int c = 0; c < m_imageLength; c++) {
-      updateCodebook(p_Color, p_cb[c], m_cbBounds, m_numberChannels);
-      p_Color += 3;
+      updateCodebook(p_Color, p_cb[c], m_cbBounds);
+      p_Color += 1;
    }
 }
 
 // ===========================================
 // 
 // ===========================================
-int AdvancedRGBSubtractor::clearStaleEntries() {
+int AdvancedBWSubtractor::clearStaleEntries() {
    return clearStaleEntries(*p_cb);
 }
 
 // ===========================================
 // 
 // ===========================================
-void AdvancedRGBSubtractor::backgroundDifference(IplImage * i, IplImage * iMask) {
-   cvCvtColor(i, p_yuvImage, CV_BGR2YCrCb);
+void AdvancedBWSubtractor::backgroundDifference(IplImage * i, IplImage * iMask) {
+   cvConvertScale(i, p_yuvImage, 1, 0);
    cvSet(iMask, cvScalar(1));
+   
    uchar maskPixelCodeBook;
-	p_Color = (uchar *)((p_yuvImage)->imageData);            // 3 channel yuv image
-	uchar *pMask = (uchar *)((iMask)->imageData);    // 1 channel image
+	p_Color = (int *)((p_yuvImage)->imageData);    // 1 channel image 32F
+   uchar *pMask = (uchar *)((iMask)->imageData);    // 1 channel image 8U
    
    for(int c = 0; c < m_imageLength; c++) {
-      maskPixelCodeBook = backgroundDifference(p_Color, p_cb[c], m_numberChannels, m_minMod, m_maxMod);
+      maskPixelCodeBook = backgroundDifference(p_Color, p_cb[c], m_minMod, m_maxMod);
       *pMask++ = maskPixelCodeBook;
-      p_Color += 3;
+      p_Color += 1;
    }
 }
 
@@ -96,49 +84,34 @@ void AdvancedRGBSubtractor::backgroundDifference(IplImage * i, IplImage * iMask)
 // ===========================================
 // 
 // ===========================================
-int AdvancedRGBSubtractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbBounds, int numChannels) {
+int AdvancedBWSubtractor::updateCodebook(int * p, codeBook_depth &c, unsigned cbBounds) {
    // record increment event
    if(c.numEntries == 0) c.t = 0;
    c.t += 1;
    
+   int int_size_bound = pow(2.0, 32) - 1;
+   
    // set high and low boundaries
-   int n = 0;
-   unsigned int high[3], low[3];
-   for(; n < numChannels; n++) {
-      // high
-      high[n] = *(p+n) + *(cbBounds+n);
-      if(high[n] > 255) high[n] = 255;
-      
-      // low
-      if(*(p+n) - *(cbBounds+n) <= 0)
-         low[n] = 0;
-      else
-         low[n] = *(p+n) - *(cbBounds+n);
-   }
+   unsigned int high, low;
+   high = *p + cbBounds;
+   if(high > int_size_bound) high = int_size_bound;
+   if(*p - cbBounds <= 0)
+      low = 0;
+   else
+      low = *p - cbBounds;
    
    // check if data is inside of max and min boundaries
-   int matchChannel = 0;
    int i = 0;
    for(; i < c.numEntries; i++) {
-      matchChannel = 0;
-      for(n = 0; n < numChannels; n++) {
-         // check if there is an entry for the current channel    
-         if((c.cb[i]->learnLow[n] <= *(p+n)) && (*(p+n) <= c.cb[i]->learnHigh[n])) {
-            matchChannel += 1;
-         }
-      }
-      
-      // if there was a match in each channel
-      if(matchChannel == numChannels) {     
+      // check if there is an entry
+      if((c.cb[i]->learnLow <= *p) && (*p <= c.cb[i]->learnHigh)) {     
          c.cb[i]->t_last_update = c.t;  // last update is handled via access count, not via time
          
          // adjust the codeword for the channels
-         for(n = 0; n < numChannels; n++) {
-            if(c.cb[i]->max[n] < *(p+n)) {
-               c.cb[i]->max[n] = *(p+n);
-            } else if(c.cb[i]->min[n] > *(p+n)) {
-               c.cb[i]->min[n] = *(p+n);
-            }
+         if(c.cb[i]->max < *p) {
+            c.cb[i]->max = *p;
+         } else if(c.cb[i]->min > *p) {
+            c.cb[i]->min = *p;
          }
          break;   // break prevents i from increment > if i == c.numEntries 
                   // a new code word will be created later
@@ -156,7 +129,7 @@ int AdvancedRGBSubtractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbB
    
    // create a new code word if i-for-loop did not break
    if(i == c.numEntries) {
-      code_element **elements = new code_element * [c.numEntries+1];
+      code_element_depth **elements = new code_element_depth * [c.numEntries+1];
       for(int j = 0; j < c.numEntries; j++) {      // copy old entries
          Q_CHECK_PTR(c.cb[j]); 
          Q_ASSERT(c.cb[j]->stale >= 0);
@@ -164,16 +137,16 @@ int AdvancedRGBSubtractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbB
       }
       delete [] c.cb;             // delete old entries
       
-      elements[c.numEntries] = new code_element;   // add the new code element
+      elements[c.numEntries] = new code_element_depth;   // add the new code element
       Q_CHECK_PTR(elements[0]);                   
       Q_CHECK_PTR(elements[c.numEntries]);      
       
-      for(n = 0; n < numChannels; n++) {           // set channel values for new entry
-         elements[c.numEntries]->learnHigh[n] = high[n];
-         elements[c.numEntries]->learnLow[n] = low[n];
-         elements[c.numEntries]->max[n] = *(p+n);
-         elements[c.numEntries]->min[n] = *(p+n);
-      }
+      // set channel values for new entry
+      elements[c.numEntries]->learnHigh = high;
+      elements[c.numEntries]->learnLow = low;
+      elements[c.numEntries]->max = *p;
+      elements[c.numEntries]->min = *p;
+      
    
       elements[c.numEntries]->t_last_update = c.t;
       elements[c.numEntries]->stale = 0;
@@ -182,12 +155,11 @@ int AdvancedRGBSubtractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbB
    }
    
    // slowly append learning boundaries range
-   for(n = 0; n < numChannels; n++) {
-      if(c.cb[i]->learnHigh[n] < high[n])
-         c.cb[i]->learnHigh[n] += 1;
-      if(c.cb[i]->learnLow[n] > low[n])
-         c.cb[i]->learnLow[n] -= 1;
-   }
+   if(c.cb[i]->learnHigh < high)
+      c.cb[i]->learnHigh += 1;
+   if(c.cb[i]->learnLow > low)
+      c.cb[i]->learnLow -= 1;
+   
    
    // returns the index of the modified codebook
    return i;   
@@ -196,7 +168,7 @@ int AdvancedRGBSubtractor::updateCodebook(uchar * p, codeBook &c, unsigned * cbB
 // ===========================================
 // 
 // ===========================================
-int AdvancedRGBSubtractor::clearStaleEntries(codeBook &c) {
+int AdvancedBWSubtractor::clearStaleEntries(codeBook_depth &c) {
    int staleThresh = c.t >> 1;            // rule of thumb, half of the total running time (counts)
    int *keep = new int[c.numEntries];     // tracks which entries will be kept
    int keepCount = 0;
@@ -213,7 +185,7 @@ int AdvancedRGBSubtractor::clearStaleEntries(codeBook &c) {
    
    // save only "good" ones in the result
    c.t = 0;
-   code_element **elements = new code_element * [keepCount];
+   code_element_depth **elements = new code_element_depth * [keepCount];
    int index = 0;
    for(int j = 0; j < c.numEntries; j++) {
       // if marked to keep
@@ -240,22 +212,12 @@ int AdvancedRGBSubtractor::clearStaleEntries(codeBook &c) {
 // ===========================================
 // 
 // ===========================================
-uchar AdvancedRGBSubtractor::backgroundDifference(uchar * p, codeBook &c, int numChannels, int * minMod, int * maxMod) {
-   int matchChannels;
-   
+uchar AdvancedBWSubtractor::backgroundDifference(int * p, codeBook_depth &c, int minMod, int maxMod) {
    // see if this pixel matches an existing codeword
    int i = 0;
    for(; i < c.numEntries; i++) {
-      matchChannels = 0;
-      for(int n = 0; n < numChannels; n++) {
-         if((c.cb[i]->min[n] - minMod[n] <= *(p+n)) && (*(p+n) <= c.cb[i]->max[n] + maxMod[n]))
-            matchChannels += 1;
-         else
-            break;
-      }
-      if(matchChannels == numChannels) {
+      if((c.cb[i]->min - minMod <= *p) && (*p <= c.cb[i]->max + maxMod))
          break;
-      }
    }
    
    // return 255 if matches completely or zero if not
