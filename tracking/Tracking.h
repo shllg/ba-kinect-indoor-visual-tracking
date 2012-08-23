@@ -1,8 +1,12 @@
 /*
- * Central application part for the application
- *
- * author:      Sascha Hillig
- */
+ * Central file of the application tracking.
+ * The final application is desk_finder_proto.
+ * This is a step to the mentioned program.
+ * 
+ * author: Sascha Hillig
+ * email: email@wonderweblabs.io 
+ */ 
+
  
 #ifndef TRACKING_H
 #define TRACKING_H
@@ -51,7 +55,7 @@ protected:
    
    MainWindow * p_mainWindow; 
 
-   FreenectGrabber * p_freenectGrabber;
+   AdvancedYUVSubtractor * p_freenectGrabber;
    RGBDImage m_currentFrame;
    
    AdvancedYUVSubtractor m_advancedYUVSubtractor;

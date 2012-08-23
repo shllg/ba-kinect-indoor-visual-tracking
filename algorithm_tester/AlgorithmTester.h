@@ -1,8 +1,12 @@
 /*
- * Central application part for the application
- *
- * author:      Sascha Hillig
- */
+ * This file is a step to the final prototype 
+ * application. Check out the folde "desk_finder_proto"
+ * and it's same named application.
+ * 
+ * author: Sascha Hillig
+ * email: email@wonderweblabs.io 
+ */ 
+
  
 #ifndef ALGORITHMTESTER_H
 #define ALGORITHMTESTER_H

@@ -1,3 +1,13 @@
+/*
+ * This file is a step to the final prototype 
+ * application. Check out the folde "desk_finder_proto"
+ * and it's same named application.
+ * 
+ * author: Sascha Hillig
+ * email: email@wonderweblabs.io 
+ */ 
+
+
 #include "AdvancedBWSubtractor.h"
 #include <cv.h>
 

@@ -1,3 +1,12 @@
+/*
+ * Central file of the application tracking.
+ * The final application is desk_finder_proto.
+ * This is a step to the mentioned program.
+ * 
+ * author: Sascha Hillig
+ * email: email@wonderweblabs.io 
+ */ 
+
 #include "Tracking.h"
 
 #include <iostream>
