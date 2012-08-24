@@ -22,14 +22,16 @@ cmake_minimum_required(VERSION 2.6)
 
 PROJECT(ba_sascha_hillig)
 
-set(CMAKE_BUILD_TYPE Debug) # define as debug mode
+#set(CMAKE_BUILD_TYPE Debug) # define as debug mode
 
 SET(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/bin)
 SET(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/lib)
 
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}" )
 
-ADD_DEFINITIONS( -Wall )
+ADD_DEFINITIONS( -Wall )                        # swith these two lines to
+#ADD_DEFINITIONS( -Wall -DQT_NO_DEBUG_OUTPUT)   # disable debugging messages
+
 
 SET(NESTK_USE_FREENECT 1)
 SET(NESTK_USE_OPENNI 1)

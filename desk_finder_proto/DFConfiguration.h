@@ -21,7 +21,6 @@
  * # default: 1
  * camera_id            > unsigned integer
  * 
- * 
  * -----------------------------------------------------------------
  * -- API
  * # This defines the mode the api is running with. Currently there 
@@ -35,6 +34,11 @@
  * # json file api
  * # default: cam_output.json
  * api_json_file_path   > string with fileending
+ * 
+ * # If set to true, the API will generate dummy data instead of reacting
+ * # to the signal input data.
+ * # default: false
+ * api_dummy_mode       > true / false
  *
  * 
  * -----------------------------------------------------------------
@@ -47,7 +51,7 @@
  * -----------------------------------------------------------------
  * -- Algorithm
  * # relative or absolute path to the calibration file
- * # default: NULL
+ * # default: calibration-unknown.yml
  * calibration_file_path   >   Path to the calib_file.yml as String
  * 
  * # defines how many frames will be used at the beginning of the 
@@ -78,12 +82,12 @@
  * 
  * # Defines the upper channel modulations for 0 = Y, 1 = U, 2 = V.
  * # Notice that that this is defined by three different values!
- * # defaults: yuv_max_mods_0(3), yuv_max_mods_1(1), yuv_max_mods_1(1)
+ * # defaults: yuv_max_mods_0(3), yuv_max_mods_1(1), yuv_max_mods_2(1)
  * yuv_max_mods_X          > X = 0-2, value: unsigned integer
  * 
  * # Defines the lower channel modulations for 0 = Y, 1 = U, 2 = V.
  * # Notice that that this is defined by three different values!
- * # defaults: yuv_min_mods_0(10), yuv_min_mods_1(1), yuv_min_mods_1(1)
+ * # defaults: yuv_min_mods_0(10), yuv_min_mods_1(1), yuv_min_mods_2(1)
  * yuv_min_mods_X          > X = 0-2, value: unsigned integer
  * 
  * # Defines the upper channel modulation for the depth image 

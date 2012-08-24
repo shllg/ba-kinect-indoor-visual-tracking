@@ -242,7 +242,7 @@ void TrackingThread::receiveImages() {
       for(n = 0; n < num_left; n++) {
          CvPoint p = cvPoint(rects_left[n].x, rects_left[n].y);
          
-         //cout << centers_left[n].x << "/" << centers_left[n].y << endl;
+         cout << centers_left[n].x << "/" << centers_left[n].y << endl;
          cvRectangle(&m_image_color, p, cvPoint(rects_left[n].x+rects_left[n].width, rects_left[n].y+rects_left[n].height), green);
       }
       for(n = 0; n < num_left; n++) {
@@ -300,9 +300,8 @@ void TrackingThread::connectedComponents(CvMemStorage * mem_storage, CvSeq * con
    
    // clean up raw mask
 	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr );
-	cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr ); 
+	//cvMorphologyEx( mask, mask, NULL, NULL, MORPH_OPEN, close_itr ); 
 	CvScalar green = CV_RGB(0,250,0); 
-   
    
    // find contours around bigger 
    //return;

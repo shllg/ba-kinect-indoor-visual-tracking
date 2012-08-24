@@ -40,12 +40,18 @@ void DeskFinder::initialize() {
    m_runGUI = false;
    if(p_configuration->contains("run_gui") && p_configuration->value("run_gui") == "true") {
       m_runGUI = true;
+      qDebug("[INFO] Running with GUI.");
+   } else {
+      qDebug("[INFO] Running without GUI.");
    }
    
    // run API?
    m_runAPI = false;
    if(p_configuration->contains("api_mode") && p_configuration->value("api_mode") != "0") {
       m_runAPI = true;
+      qDebug("[INFO] Running with API.");
+   } else {
+      qDebug("[INFO] Running without API.");
    }
    
    
