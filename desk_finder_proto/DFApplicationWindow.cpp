@@ -1,5 +1,7 @@
 #include "DFApplicationWindow.h"
 
+#include <QIntValidator>
+
 
 // ===========================================
 // constructor
@@ -121,7 +123,7 @@ void DFApplicationWindow::initializeControls() {
    QGridLayout * adv_controls_layout = new QGridLayout;
    adv_controls_layout->setColumnMinimumWidth(0, 70);
    adv_controls_layout->setColumnMinimumWidth(1, 30);
-   p_adv_group_box = new QGroupBox(tr("advanced differencing"));
+   p_adv_group_box = new QGroupBox(tr("codebook settings"));
    p_adv_group_box->setLayout(adv_controls_layout);
    p_controlsWidgetLayout->addWidget(p_adv_group_box, 0);
    
@@ -281,6 +283,79 @@ void DFApplicationWindow::initializeControls() {
    adv_controls_layout->addWidget(p_adv_depth_min_mod,pos,2);
    connect(p_adv_depth_min_mod, SIGNAL(valueChanged(int)), p_adv_depth_min_mod_label, SLOT(setNum(int)));
    pos++;
+      
+      
+   // create update rate and clear rate
+   init_value = 1000;
+   QLabel * p_adv_repeat_update_text = new QLabel("update");
+   QIntValidator * v_update = new QIntValidator(0, 4000);
+   p_adv_repeat_update_label = new QLabel();   
+   p_adv_repeat_update_label->setNum(init_value);
+   p_adv_repeat_update = new QLineEdit();
+   p_adv_repeat_update->setAlignment(Qt::AlignHCenter);
+   p_adv_repeat_update->setValidator(v_update);
+   p_adv_repeat_update->setText(QString("%1").arg(init_value));
+   adv_controls_layout->addWidget(p_adv_repeat_update_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_repeat_update_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_repeat_update,pos,2);
+   connect(p_adv_repeat_update, SIGNAL(textEdited(QString)), p_adv_repeat_update_label, SLOT(setText(QString)));
+   connect(p_adv_repeat_update, SIGNAL(textEdited(QString)), this, SLOT(slotUpdateRateChanged(QString)));
+   pos++;
+   
+   init_value = 1000;
+   QLabel * p_adv_repeat_clear_text = new QLabel("clear");
+   QIntValidator * v_clear = new QIntValidator(0, 4000);
+   p_adv_repeat_clear_label = new QLabel();   
+   p_adv_repeat_clear_label->setNum(init_value);
+   p_adv_repeat_clear = new QLineEdit();
+   p_adv_repeat_clear->setAlignment(Qt::AlignHCenter);
+   p_adv_repeat_clear->setValidator(v_clear);
+   p_adv_repeat_clear->setText(QString("%1").arg(init_value));
+   adv_controls_layout->addWidget(p_adv_repeat_clear_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_repeat_clear_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_repeat_clear,pos,2);
+   connect(p_adv_repeat_clear, SIGNAL(textEdited(QString)), p_adv_repeat_clear_label, SLOT(setText(QString)));
+   connect(p_adv_repeat_clear, SIGNAL(textEdited(QString)), this, SLOT(slotClearRateChanged(QString)));
+   pos++;
+   
+   
+   // perimeter scaling
+   QLabel * p_sep_peri = new QLabel("perimeter scales");
+   p_sep_peri->setFont(font);
+   adv_controls_layout->addWidget(p_sep_peri,pos,0);
+   pos++;
+   
+   init_value = 7;
+   QLabel * p_peri_color_text = new QLabel("color");
+   QIntValidator * v_peri_color = new QIntValidator(10, 200);
+   p_adv_peri_scale_color_label = new QLabel();   
+   p_adv_peri_scale_color_label->setNum(init_value);
+   p_adv_peri_scale_color = new QLineEdit();
+   p_adv_peri_scale_color->setAlignment(Qt::AlignHCenter);
+   p_adv_peri_scale_color->setValidator(v_peri_color);
+   p_adv_peri_scale_color->setText(QString("%1").arg(init_value));
+   adv_controls_layout->addWidget(p_peri_color_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_peri_scale_color_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_peri_scale_color,pos,2);
+   connect(p_adv_peri_scale_color, SIGNAL(textEdited(QString)), p_adv_peri_scale_color_label, SLOT(setText(QString)));
+   connect(p_adv_peri_scale_color, SIGNAL(textEdited(QString)), this, SLOT(slotPeriScaleColor(QString)));
+   pos++;
+   
+   init_value = 7;
+   QLabel * p_peri_depth_text = new QLabel("depth");
+   QIntValidator * v_peri_depth = new QIntValidator(10, 200);
+   p_adv_peri_scale_color_depth_label = new QLabel();   
+   p_adv_peri_scale_color_depth_label->setNum(init_value);
+   p_adv_peri_scale_color_depth = new QLineEdit();
+   p_adv_peri_scale_color_depth->setAlignment(Qt::AlignHCenter);
+   p_adv_peri_scale_color_depth->setValidator(v_peri_depth);
+   p_adv_peri_scale_color_depth->setText(QString("%1").arg(init_value));
+   adv_controls_layout->addWidget(p_peri_depth_text,pos,0);
+   adv_controls_layout->addWidget(p_adv_peri_scale_color_depth_label,pos,1);
+   adv_controls_layout->addWidget(p_adv_peri_scale_color_depth,pos,2);
+   connect(p_adv_peri_scale_color_depth, SIGNAL(textEdited(QString)), p_adv_peri_scale_color_depth_label, SLOT(setText(QString)));
+   connect(p_adv_peri_scale_color_depth, SIGNAL(textEdited(QString)), this, SLOT(slotPeriScaleDepth(QString)));
+   pos++;
 }
 
 
@@ -335,6 +410,41 @@ void DFApplicationWindow::slotSaveSettings(bool checked) {
    emit fireSaveSettings();
 }
 
+
+// ===========================================
+// SLOT: emits the signal, that there is a
+// new codebook elements update rate
+// ===========================================
+void DFApplicationWindow::slotUpdateRateChanged(QString updateRate) {
+   emit fireUpdateRateChanged(updateRate.toInt());
+}
+
+
+// ===========================================
+// SLOT: emits the signal, that there is a
+// new codebook elements clear state entries rate
+// ===========================================
+void DFApplicationWindow::slotClearRateChanged(QString clearRate) {
+   emit fireClearRateChanged(clearRate.toInt());
+}
+
+
+// ===========================================
+// SLOT: emits the signal, that there is a
+// new perimeter scale color
+// ===========================================
+void DFApplicationWindow::slotPeriScaleColor(QString scale) {
+   emit fireUpdatePeriScaleColor(scale.toInt());
+}
+
+
+// ===========================================
+// SLOT: emits the signal, that there is a
+// new perimeter scale depth
+// ===========================================
+void DFApplicationWindow::slotPeriScaleDepth(QString scale) {
+   emit fireUpdatePeriScaleDepth(scale.toInt());
+}
 
 
 

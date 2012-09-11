@@ -87,11 +87,28 @@ void DeskFinder::initialize() {
       if(p_configuration->contains("bw_min_mod")) {
          p_window->setAdvDepthMinMod(p_configuration->value("bw_min_mod").toInt());
       }
+      if(p_configuration->contains("accumlate_frame_at")) {
+         p_window->setUpdateRate(p_configuration->value("accumlate_frame_at").toInt());
+      }
+      if(p_configuration->contains("clear_stale_entries_at")) {
+         p_window->setClearRate(p_configuration->value("clear_stale_entries_at").toInt());
+      }
+      if(p_configuration->contains("perimeter_scale_color")) {
+         p_window->setPeriScaleColor((int)(p_configuration->value("perimeter_scale_color").toFloat()*10));
+      }
+      if(p_configuration->contains("perimeter_scale_depth")) {
+         p_window->setPeriScaleDepth((int)(p_configuration->value("perimeter_scale_depth").toFloat()*10));
+      }
    }
    
    // create tracking thread
    p_trackingThread = new DFTrackingThread(this, p_configuration);
    p_trackingThread->start();
+   
+//         akkumulation_start_frames
+   
+   
+   
    
    // connect GUI with imaging thread
    if(m_runGUI) {
@@ -127,6 +144,18 @@ void DeskFinder::initialize() {
               p_trackingThread, SLOT(slotChangeColorMod(bool,int,int)));
       connect(p_window, SIGNAL(fireDepthModChanged(bool,int)), 
               p_trackingThread, SLOT(slotChangeDepthMod(bool,int)));
+      
+      // update and stale rate
+      connect(p_window, SIGNAL(fireUpdateRateChanged(int)), 
+              p_trackingThread, SLOT(slotChangeUpdateRate(int)));
+      connect(p_window, SIGNAL(fireClearRateChanged(int)), 
+              p_trackingThread, SLOT(slotChangeClearRate(int)));
+      
+      // connect perimeter settings
+      connect(p_window, SIGNAL(fireUpdatePeriScaleColor(int)), 
+              p_trackingThread, SLOT(slotUpdatePerimScaleColor(int)));
+      connect(p_window, SIGNAL(fireUpdatePeriScaleDepth(int)), 
+              p_trackingThread, SLOT(slotUpdatePerimScaleDepth(int)));
    }
    
    // create api
@@ -151,8 +180,11 @@ void DeskFinder::slotSaveGUIDataPersitent() {
       p_configuration->setValue("yuv_min_mods_1", QString("%1").arg(p_window->advMinMod2()));
       p_configuration->setValue("yuv_min_mods_2", QString("%1").arg(p_window->advMinMod3()));
       p_configuration->setValue("bw_max_mod", QString("%1").arg(p_window->advDepthMaxMod()));
-      p_configuration->setValue("bw_min_mod", QString("%1").arg(p_window->advDepthMinMod()));      
-      
+      p_configuration->setValue("bw_min_mod", QString("%1").arg(p_window->advDepthMinMod())); 
+      p_configuration->setValue("accumlate_frame_at", QString("%1").arg(p_window->updateRate()));
+      p_configuration->setValue("clear_stale_entries_at", QString("%1").arg(p_window->clearRate()));    
+      p_configuration->setValue("perimeter_scale_color", QString("%1").arg((float)(p_window->periScaleColor()/10.0)));
+      p_configuration->setValue("perimeter_scale_depth", QString("%1").arg((float)(p_window->periScaleDepth()/10.0)));  
       
       // write
       p_configuration->writeConfiguration();

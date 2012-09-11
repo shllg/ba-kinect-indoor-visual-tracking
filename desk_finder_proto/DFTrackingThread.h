@@ -42,6 +42,10 @@ public slots:
    void slotChangeCameraTiltAngle(int angle);
    void slotChangeColorMod(bool max, int index, int value);
    void slotChangeDepthMod(bool max, int value);
+   void slotChangeUpdateRate(int updateRate);
+   void slotChangeClearRate(int clearRate);
+   void slotUpdatePerimScaleColor(int value);
+   void slotUpdatePerimScaleDepth(int value);
 
 signals:
    void updatedImageDataColor(cv::Mat * image);
@@ -62,6 +66,10 @@ protected:
    bool m_shouldExit;
    int m_tilt_angle;
    bool m_shouldRecreate;
+   int m_updateRate;
+   int m_clearRate;
+   float m_periScaleColor;
+   float m_periScaleDepth;
    
    int m_yuv_max_mods[3];
    int m_yuv_min_mods[3];

@@ -39,6 +39,10 @@ void DFTrackingThread::initialize() {
    m_shouldExit = false;   
    m_tilt_angle = 0;
    m_shouldRecreate = false;
+   m_updateRate = 500;
+   m_clearRate = 1000;
+   m_periScaleColor = 4.0;
+   m_periScaleDepth = 4.0;
    
    // clear memory storage
    p_mem_storage_color = NULL;
@@ -64,8 +68,6 @@ void DFTrackingThread::receiveImages() {
    int max_frame_count = 100000;
    int start_frame_counter = 0;
    int max_start_frame_counter = 100;
-   int accumlate_frame_at = 500;
-   int clear_stale_entries_at = 1000;
    float algorithm_hit_time = 1.0f;
    bool accumulate_now = false;
    bool clear_stale_entries_now = false;
@@ -78,8 +80,6 @@ void DFTrackingThread::receiveImages() {
    m_bw_max_mod = 3;
    m_bw_min_mod = 1;
    bool modulationChanged = true;
-   float perimeter_scale_color = 4.0;
-   float perimeter_scale_depth = 4.0;
 	CvScalar green = CV_RGB(0,250,0); 
 
    QTime time;
@@ -89,10 +89,10 @@ void DFTrackingThread::receiveImages() {
       max_start_frame_counter = p_configuration->value("akkumulation_start_frames").toInt();
    }
    if(p_configuration->contains("accumlate_frame_at")) {
-      accumlate_frame_at = p_configuration->value("accumlate_frame_at").toInt();
+      m_updateRate = p_configuration->value("accumlate_frame_at").toInt();
    }
    if(p_configuration->contains("clear_stale_entries_at")) {
-      clear_stale_entries_at = p_configuration->value("clear_stale_entries_at").toInt();
+      m_clearRate = p_configuration->value("clear_stale_entries_at").toInt();
    }
    if(p_configuration->contains("camera_tilt_angle")) {
       m_tilt_angle = p_configuration->value("camera_tilt_angle").toInt();
@@ -125,10 +125,10 @@ void DFTrackingThread::receiveImages() {
       m_bw_min_mod = p_configuration->value("bw_min_mod").toInt();
    }
    if(p_configuration->contains("perimeter_scale_color")) {
-      perimeter_scale_color = p_configuration->value("perimeter_scale_color").toFloat();
+      m_periScaleColor = p_configuration->value("perimeter_scale_color").toFloat();
    }
    if(p_configuration->contains("perimeter_scale_depth")) {
-      perimeter_scale_depth = p_configuration->value("perimeter_scale_depth").toFloat();
+      m_periScaleDepth = p_configuration->value("perimeter_scale_depth").toFloat();
    }
    
    // initialize rgb processor
@@ -214,11 +214,11 @@ void DFTrackingThread::receiveImages() {
             if(start_frame_counter >= max_start_frame_counter - 1)
                qDebug() << "[INFO] Finished to create basic background model.";     
          }
-         if(accumlate_frame_at > 0 && frameCount % accumlate_frame_at == 0) 
+         if(m_updateRate > 0 && frameCount % m_updateRate == 0) 
             accumulate_now = true;
          
          // check if to clear stale entries
-         if(clear_stale_entries_at > 0 && frameCount % clear_stale_entries_at == 0) 
+         if(m_clearRate > 0 && frameCount % m_clearRate == 0) 
             clear_stale_entries_now = true;
          
          // accumulate background
@@ -246,8 +246,8 @@ void DFTrackingThread::receiveImages() {
             CvRect * rects_right = new CvRect[num_right];
             CvPoint * centers_left = new CvPoint[num_left];
             CvPoint * centers_right = new CvPoint[num_right];
-            connectedComponentsColor(iMaskColor, 1, perimeter_scale_color, &num_left, rects_left, centers_left);
-            connectedComponentsDepth(iMaskDepth, 1, perimeter_scale_depth, &num_right, rects_right, centers_right); 
+            connectedComponentsColor(iMaskColor, 1, m_periScaleColor, &num_left, rects_left, centers_left);
+            connectedComponentsDepth(iMaskDepth, 1, m_periScaleDepth, &num_right, rects_right, centers_right); 
             
             // draw rects
             int n;
@@ -446,4 +446,34 @@ void DFTrackingThread::slotChangeDepthMod(bool max, int value) {
    } else {
       m_bw_min_mod = value;
    }
+}
+
+// ===========================================
+// SLOT: to change the cb update rate
+// ===========================================
+void DFTrackingThread::slotChangeUpdateRate(int updateRate) {
+   m_updateRate = updateRate;
+}
+
+// ===========================================
+// SLOT: to change the cb clear rate
+// ===========================================
+void DFTrackingThread::slotChangeClearRate(int clearRate) {
+   m_clearRate = clearRate;
+}
+
+// ===========================================
+// SLOT: to change the perimeter scale 
+// value for color image
+// ===========================================
+void DFTrackingThread::slotUpdatePerimScaleColor(int value) {
+   m_periScaleColor = (float)(value/10.0);
+}
+
+// ===========================================
+// SLOT: to change the perimeter scale 
+// value for depth image
+// ===========================================
+void DFTrackingThread::slotUpdatePerimScaleDepth(int value) {
+   m_periScaleDepth = (float)(value/10.0);
 }

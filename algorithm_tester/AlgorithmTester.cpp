@@ -31,6 +31,7 @@ void AlgorithmTester::initialize() {
    // create window
    namedWindow("source");
    namedWindow("result");
+   namedWindow("result_contours");
    
    // initialize grabber
    p_freenectGrabber = new FreenectGrabber();
@@ -63,7 +64,7 @@ void AlgorithmTester::receiveImages() {
    int frameCount = 0;
    float start_frame_counter = 0.0f;
    float max_start_frames = 500.0f;
-   int u_acc_frames_at = 100;
+   int u_acc_frames_at = 1000;
    int c_s_e_at = 5000;
    int createModel = 0;
    int time_difference = 0;
@@ -223,6 +224,12 @@ void AlgorithmTester::receiveImages() {
       m_advancedYUVSubtractor.backgroundDifference(&iplFrame, iMask);
       cv::Mat3b source(&iplFrame);
       cv::Mat_<double> target(iMask);
+      
+      // make contours result
+	   cvMorphologyEx( iMask, iMask, NULL, NULL, MORPH_OPEN, 1 );
+	   cvMorphologyEx( iMask, iMask, NULL, NULL, MORPH_OPEN, 1 );
+      cv::Mat_<double> target_contours(iMask);   
+      imshow("result_contours", target_contours);   
 #endif
 #if USE_ALGORITHM == 3
       m_advancedBWSubtractor.backgroundDifference(&iplFrame, iMask);

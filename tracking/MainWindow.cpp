@@ -125,7 +125,6 @@ void MainWindow::initializeControls() {
    int max_range = 20;
    int pos = 0;
 
-
    QLabel * p_sep_color = new QLabel("color");
    adv_controls_layout->addWidget(p_sep_color,pos,0);
    pos++;

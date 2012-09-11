@@ -1,3 +1,4 @@
+# All header files need to be listed here
 QT4_WRAP_CPP(moc_sources
    AdvancedBWSubtractor.h
    AdvancedYUVSubtractor.h
@@ -12,6 +13,7 @@ QT4_WRAP_CPP(moc_sources
 
 INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
+# All files need to be listed here
 SET(desk_finder_proto_sources ${moc_sources} #${uic_sources}
    main.cpp
    DFApiProtocol.h
