@@ -35,9 +35,11 @@ class DFApplicationWindow : public QMainWindow {
 public:
    explicit DFApplicationWindow(QObject * parent = 0);
    ~DFApplicationWindow(); 
-   
+
+   int createStartFrames() { return p_createStartFrames->text().toInt(); }
+   void setCreateStartFrames(int value) { p_createStartFrames->setText(QString("%1").arg(value)); }
    int tiltAngle() { return p_tilt_angle->value(); } 
-   void setTiltAngle(int value) { p_tilt_angle->setValue(value); }
+   void setTiltAngle(int value) { p_tilt_angle->setValue(value); } 
    
    int advMaxMod1() { return p_adv_max_mod_1->value(); }
    void setAdvMaxMod1(int value) { p_adv_max_mod_1->setValue(value); p_adv_max_mod_1_label->setNum(value); }
@@ -79,6 +81,7 @@ private slots:
    void slotClearRateChanged(QString clearRate);
    void slotPeriScaleColor(QString value);
    void slotPeriScaleDepth(QString value);
+   void slotUpdateStartFrames(QString value);
    
 signals:
    void fireNewBackgroundCreation();
@@ -90,6 +93,7 @@ signals:
    void fireClearRateChanged(int clearRate);
    void fireUpdatePeriScaleColor(int value);
    void fireUpdatePeriScaleDepth(int value);
+   void fireUpdateStartFrames(int value);
    
    
 protected:
@@ -122,6 +126,7 @@ protected:
    QVBoxLayout * p_controlsWidgetLayout;
    
    QLabel * p_labelStatusCreateBackground;
+   QLineEdit * p_createStartFrames;
    QPushButton * p_btnCreateBackground;
    QSlider * p_tilt_angle;
    

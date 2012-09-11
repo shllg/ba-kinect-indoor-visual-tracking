@@ -43,6 +43,7 @@ void DFTrackingThread::initialize() {
    m_clearRate = 1000;
    m_periScaleColor = 4.0;
    m_periScaleDepth = 4.0;
+   m_akkumulationStartFrames = 1000;
    
    // clear memory storage
    p_mem_storage_color = NULL;
@@ -67,7 +68,6 @@ void DFTrackingThread::receiveImages() {
    int frameCount = 0;
    int max_frame_count = 100000;
    int start_frame_counter = 0;
-   int max_start_frame_counter = 100;
    float algorithm_hit_time = 1.0f;
    bool accumulate_now = false;
    bool clear_stale_entries_now = false;
@@ -86,7 +86,7 @@ void DFTrackingThread::receiveImages() {
    
    // load config
    if(p_configuration->contains("akkumulation_start_frames")) {
-      max_start_frame_counter = p_configuration->value("akkumulation_start_frames").toInt();
+      m_akkumulationStartFrames = p_configuration->value("akkumulation_start_frames").toInt();
    }
    if(p_configuration->contains("accumlate_frame_at")) {
       m_updateRate = p_configuration->value("accumlate_frame_at").toInt();
@@ -192,14 +192,14 @@ void DFTrackingThread::receiveImages() {
    
       // call algorith after a specified time
       if(time.elapsed() >= (algorithm_hit_time*1000.0f) ||
-         start_frame_counter < max_start_frame_counter) {
+         start_frame_counter < m_akkumulationStartFrames) {
       
          // get images
          m_image_color = (IplImage) m_currentFrame.rgbRef();
          m_image_depth = (IplImage) m_currentFrame.depthRef(); 
            
          // check if to accumulate
-         if(start_frame_counter < max_start_frame_counter) {
+         if(start_frame_counter < m_akkumulationStartFrames) {
             // debug start
             if(start_frame_counter == 0)
                qDebug() << "[INFO] Start to create basic background model. ";
@@ -208,10 +208,10 @@ void DFTrackingThread::receiveImages() {
             start_frame_counter++;    
             
             // emit percentage state
-            emit updateAccumulationState((float)(start_frame_counter * 100.0 / max_start_frame_counter));
+            emit updateAccumulationState((float)(start_frame_counter * 100.0 / m_akkumulationStartFrames));
             
             // debug finish
-            if(start_frame_counter >= max_start_frame_counter - 1)
+            if(start_frame_counter >= m_akkumulationStartFrames - 1)
                qDebug() << "[INFO] Finished to create basic background model.";     
          }
          if(m_updateRate > 0 && frameCount % m_updateRate == 0) 
@@ -235,7 +235,7 @@ void DFTrackingThread::receiveImages() {
          }
       
          // just call this part if this is not the start accumulation
-         if(start_frame_counter >= max_start_frame_counter) {
+         if(start_frame_counter >= m_akkumulationStartFrames) {
             // background difference
             m_advancedYUVSubtractor.backgroundDifference(&m_image_color, iMaskColor);
             m_advancedBWSubtractor.backgroundDifference(&m_image_depth, iMaskDepth);
@@ -476,4 +476,12 @@ void DFTrackingThread::slotUpdatePerimScaleColor(int value) {
 // ===========================================
 void DFTrackingThread::slotUpdatePerimScaleDepth(int value) {
    m_periScaleDepth = (float)(value/10.0);
+}
+
+// ===========================================
+// SLOT: to change the number of frames that
+// get into bg calculation
+// ===========================================
+void DFTrackingThread::slotUpdateAkkumulationStartFrames(int value) {
+   m_akkumulationStartFrames = value;
 }

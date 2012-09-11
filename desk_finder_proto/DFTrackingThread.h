@@ -46,6 +46,7 @@ public slots:
    void slotChangeClearRate(int clearRate);
    void slotUpdatePerimScaleColor(int value);
    void slotUpdatePerimScaleDepth(int value);
+   void slotUpdateAkkumulationStartFrames(int value);
 
 signals:
    void updatedImageDataColor(cv::Mat * image);
@@ -70,6 +71,7 @@ protected:
    int m_clearRate;
    float m_periScaleColor;
    float m_periScaleDepth;
+   int m_akkumulationStartFrames;
    
    int m_yuv_max_mods[3];
    int m_yuv_min_mods[3];

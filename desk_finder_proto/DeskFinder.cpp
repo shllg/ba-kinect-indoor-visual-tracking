@@ -99,6 +99,9 @@ void DeskFinder::initialize() {
       if(p_configuration->contains("perimeter_scale_depth")) {
          p_window->setPeriScaleDepth((int)(p_configuration->value("perimeter_scale_depth").toFloat()*10));
       }
+      if(p_configuration->contains("akkumulation_start_frames")) {
+         p_window->setCreateStartFrames(p_configuration->value("akkumulation_start_frames").toInt());
+      }
    }
    
    // create tracking thread
@@ -156,6 +159,10 @@ void DeskFinder::initialize() {
               p_trackingThread, SLOT(slotUpdatePerimScaleColor(int)));
       connect(p_window, SIGNAL(fireUpdatePeriScaleDepth(int)), 
               p_trackingThread, SLOT(slotUpdatePerimScaleDepth(int)));
+      
+      // connect start frames
+      connect(p_window, SIGNAL(fireUpdateStartFrames(int)), 
+              p_trackingThread, SLOT(slotUpdateAkkumulationStartFrames(int)));
    }
    
    // create api
@@ -185,6 +192,7 @@ void DeskFinder::slotSaveGUIDataPersitent() {
       p_configuration->setValue("clear_stale_entries_at", QString("%1").arg(p_window->clearRate()));    
       p_configuration->setValue("perimeter_scale_color", QString("%1").arg((float)(p_window->periScaleColor()/10.0)));
       p_configuration->setValue("perimeter_scale_depth", QString("%1").arg((float)(p_window->periScaleDepth()/10.0)));  
+      p_configuration->setValue("akkumulation_start_frames", QString("%1").arg(p_window->createStartFrames()));   
       
       // write
       p_configuration->writeConfiguration();

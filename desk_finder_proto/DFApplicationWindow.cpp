@@ -104,6 +104,15 @@ void DFApplicationWindow::initializeControls() {
    p_labelStatusCreateBackground->setAlignment(Qt::AlignHCenter);
    misc_control_layout->addWidget(p_labelStatusCreateBackground);
    
+   // start frames
+   QIntValidator * v_start_frames = new QIntValidator(0, 4000);
+   p_createStartFrames = new QLineEdit();
+   p_createStartFrames->setAlignment(Qt::AlignHCenter);
+   p_createStartFrames->setValidator(v_start_frames);
+   p_createStartFrames->setText(QString("%1").arg(1000));
+   misc_control_layout->addWidget(p_createStartFrames, 0);
+   connect(p_createStartFrames, SIGNAL(textEdited(QString)), this, SLOT(slotUpdateStartFrames(QString)));
+   
    // create background button
    p_btnCreateBackground = new QPushButton("recreate background", p_controlsWidget);
    misc_control_layout->addWidget(p_btnCreateBackground, 0);
@@ -447,6 +456,13 @@ void DFApplicationWindow::slotPeriScaleDepth(QString scale) {
 }
 
 
+// ===========================================
+// SLOT: emits the signal, that there is a
+// new start frames value
+// ===========================================
+void DFApplicationWindow::slotUpdateStartFrames(QString value) {
+   emit fireUpdateStartFrames(value.toInt());
+}
 
 // ===========================================
 // Converts an opencv Mat3b image to 
